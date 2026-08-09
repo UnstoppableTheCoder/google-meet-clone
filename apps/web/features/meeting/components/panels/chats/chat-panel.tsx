@@ -4,10 +4,10 @@ import { X, MessagesSquare } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import { useMeeting } from "@/store/meeting";
 import { useChat } from "@/store/chat";
-import { getChats } from "./message/action";
 import ChatMessage from "./message/chat-message";
 import ChatInput from "./input/chat-input";
 import { cn } from "@repo/ui/lib/utils";
+import { getChats } from "@/features/meeting/actions/chat";
 
 export default function ChatPanel() {
   const activePanel = useMeeting((s) => s.activePanel);

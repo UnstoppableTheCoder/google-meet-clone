@@ -17,7 +17,7 @@ import { labels, types } from "@repo/constants";
 import { File } from "@repo/types";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
-import { saveChatToDB } from "./action";
+import { saveChatToDB } from "@/features/meeting/actions/chat";
 
 export default function ChatInputContainer({
   files,

@@ -7,7 +7,7 @@ import { motion } from "framer-motion";
 import { X, Search } from "lucide-react";
 import { useState } from "react";
 import ParticipantsList from "./participants-list";
-import PermissionModal from "./permission-modal";
+import PermissionModal from "../../modals/permission-modal";
 
 export default function ParticipantsPanel() {
   const [query, setQuery] = useState("");

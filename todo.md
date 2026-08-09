@@ -5,3 +5,5 @@
 # Add the meeting video pin option
 
 # Refine the ws logic
+
+# Add the preview when updating the profile picture

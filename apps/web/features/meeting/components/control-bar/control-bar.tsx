@@ -31,7 +31,7 @@ import { toggleCamera, toggleMic } from "@/lib/media-manager";
 import { handleIsRecording, handleScreenShare } from "@/lib/peer-manager";
 import Image from "next/image";
 import { handleSendMediaOn } from "@/lib/media-on";
-import EndMeetingModal from "./end-meeting-modal";
+import EndMeetingModal from "../modals/end-meeting-modal";
 import { handleSendHandRaise } from "@/lib/hand-raise";
 import { handleSendEmoji } from "@/lib/emoji-reaction";
 

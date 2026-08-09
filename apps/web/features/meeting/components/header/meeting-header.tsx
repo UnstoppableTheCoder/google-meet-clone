@@ -28,9 +28,8 @@ import {
 import { Button } from "@repo/ui/components/button";
 import { useMeeting } from "@/store/meeting";
 import { useMeetingMedia } from "@/store/meeting-media";
-import useMeetingContext from "../../context/use-meeting-context";
-import { getMeetingInfo } from "./actions";
 import { cn } from "@repo/ui/lib/utils";
+import { getMeetingInfo } from "../../actions/video";
 
 /* -------- Time helpers -------- */
 function useClock() {
@@ -41,6 +40,7 @@ function useClock() {
   }, []);
   return now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
+
 function useElapsed(startedAt: Date | string | number | null | undefined) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -72,6 +72,7 @@ function useCopy(resetMs = 1500) {
   };
   return { copied, copy };
 }
+
 function CopyButton({
   value,
   label,
@@ -115,7 +116,6 @@ export default function MeetingHeader({
   showFilmstrip,
   onToggleFilmstrip,
 }: any) {
-  const context = useMeetingContext();
   const otherParticipants = useMeeting((state) => state.otherParticipants);
   const currentParticipant = useMeeting((state) => state.currentParticipant);
   const isRecording = useMeetingMedia((state) => state.isRecording);
@@ -148,10 +148,9 @@ export default function MeetingHeader({
   const meetingLink = useMemo(() => {
     if (!currentParticipant?.meetingId || typeof window === "undefined")
       return "";
-    return `${window.location.origin}/meet/${currentParticipant.meetingId}`;
-  }, [currentParticipant?.meetingId]);
 
-  if (!context) return null;
+    return `${window.location.origin}/meeting/${currentParticipant.meetingId}`;
+  }, [currentParticipant?.meetingId]);
 
   const meetingId = currentParticipant?.meetingId ?? "";
   const meetingTitle = currentParticipant?.meetingTitle ?? "Meeting";
