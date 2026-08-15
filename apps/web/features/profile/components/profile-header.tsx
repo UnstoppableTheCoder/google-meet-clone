@@ -1,6 +1,6 @@
 "use client";
 
-import { useSession } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth-client";
 import { Button } from "@repo/ui/components/button";
 import { Pencil, UserCircle2 } from "lucide-react";
 import Image from "next/image";
@@ -11,7 +11,7 @@ export default function ProfileHeader({
 }: {
   setIsEditing: Dispatch<SetStateAction<boolean>>;
 }) {
-  const { data: session } = useSession();
+  const { data: session } = authClient.useSession();
   const user = session?.user;
 
   return (

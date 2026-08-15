@@ -20,7 +20,7 @@ export interface EmojiReactionPayload {
 }
 
 export interface ChatPayload {
-  _id: string;
+  id: string;
   senderId: string;
   sendTo: string;
   meetingId: string;

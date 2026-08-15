@@ -1,19 +1,29 @@
 "use server";
 
-import { chatsCollection } from "@repo/db";
+import { prisma } from "@repo/db";
 import { ChatPayload } from "@repo/types";
 
 export async function saveChatToDB(chatPayload: ChatPayload) {
+  const { files, ...messageData } = chatPayload;
+
   try {
-    const chats = await chatsCollection();
-    // @ts-ignore
-    chats.insertOne(chatPayload);
+    await prisma.chatMessage.create({
+      data: {
+        ...messageData,
+
+        files: {
+          create: chatPayload.files,
+        },
+      },
+    });
 
     return {
       success: true,
       message: "Saved chat to db successfully",
     };
   } catch (error) {
+    console.error("Failed to save chat to db:", error);
+
     return {
       success: false,
       message: "Failed to save chat to db",
@@ -23,29 +33,43 @@ export async function saveChatToDB(chatPayload: ChatPayload) {
 
 export async function getChats(meetingId: string, userId: string) {
   try {
-    const chatsList: ChatPayload[] = [];
-    const chats = await chatsCollection();
-    const chatsArrRes = JSON.parse(
-      JSON.stringify(await chats.find({ meetingId }).toArray()),
-    );
+    const chats = await prisma.chatMessage.findMany({
+      where: {
+        meetingId,
+        OR: [
+          {
+            senderId: userId,
+          },
+          {
+            sendTo: "everyone",
+          },
+          {
+            sendTo: userId,
+          },
+        ],
+      },
 
-    chatsArrRes.forEach((chat: ChatPayload) => {
-      if (chat.senderId === userId) {
-        chatsList.push(chat);
-      } else if (chat.sendTo === "everyone" || chat.sendTo === userId) {
-        chatsList.push(chat);
-      }
+      include: {
+        files: true,
+      },
+
+      orderBy: {
+        createdAt: "asc",
+      },
     });
 
     return {
       success: true,
       message: "Chats fetched successfully",
-      chats: JSON.parse(JSON.stringify(chatsList)),
+      chats,
     };
   } catch (error) {
+    console.error("Failed to fetch chats:", error);
+
     return {
       success: false,
       message: "Failed to fetch chats",
+      chats: [],
     };
   }
 }

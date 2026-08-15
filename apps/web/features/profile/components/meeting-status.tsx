@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import { Video, Users, Timer } from "lucide-react";
-import { useSession } from "@/lib/auth-client";
 import { getMeetingsStatus } from "../actions/meeting-status";
+import { authClient } from "@/lib/auth-client";
 
 interface MeetingsInfo {
   hostedMeetings: number;
@@ -18,7 +18,7 @@ export default function MeetingStatus() {
     totalSpentTimeInSec: 0,
   });
 
-  const { data: session } = useSession();
+  const { data: session } = authClient.useSession();
   const user = session?.user;
 
   useEffect(() => {

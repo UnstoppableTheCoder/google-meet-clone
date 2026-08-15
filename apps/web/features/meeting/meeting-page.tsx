@@ -6,7 +6,6 @@ import { useParams, useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 
 import { useMeeting } from "@/store/meeting";
-import { useSession } from "@/lib/auth-client";
 import { closeWsConnection, setWsConnection } from "@/lib/socket-manager";
 import { signaling } from "@/lib/signaling";
 
@@ -21,6 +20,7 @@ import ControlBar from "./components/control-bar/control-bar";
 import type { Participant } from "@repo/types";
 import { useMeetingMedia } from "@/store/meeting-media";
 import { saveMeetingHistory } from "./actions/meeting-history";
+import { authClient } from "@/lib/auth-client";
 
 const REACTION_TTL_MS = 2700;
 const PERMISSION_MSG_DELAY_MS = 500;
@@ -31,7 +31,7 @@ type ParticipantWithSelf = Participant & { isSelf: boolean };
 export default function MeetingPage() {
   const { meetingId } = useParams<{ meetingId: string }>();
   const router = useRouter();
-  const { data: session } = useSession();
+  const { data: session } = authClient.useSession();
 
   // ---------- Local UI state ----------
   const [screenSharing, setScreenSharing] = useState(false);

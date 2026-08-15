@@ -9,9 +9,9 @@
     "check-types": "turbo run check-types"
   },
   "devDependencies": {
-    "prettier": "^3.7.4",
-    "turbo": "^2.8.14",
-    "typescript": "5.9.2"
+    "prettier": "^3.9.6",
+    "turbo": "^2.10.10",
+    "typescript": "7.0.2"
   },
   "engines": {
     "node": ">=18"
@@ -22,8 +22,8 @@
     "packages/*"
   ],
   "dependencies": {
-    "@tailwindcss/postcss": "^4.2.1",
-    "postcss": "^8.5.8",
-    "tailwindcss": "^4.2.1"
+    "@tailwindcss/postcss": "^4.3.3",
+    "postcss": "^8.5.26",
+    "tailwindcss": "^4.3.3"
   }
 }

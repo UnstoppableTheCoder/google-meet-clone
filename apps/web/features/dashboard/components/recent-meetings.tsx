@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Video, Inbox } from "lucide-react";
-import { useSession } from "@/lib/auth-client";
 import { getRecentMeetings } from "../actions/recent-meetings";
+import { authClient } from "@/lib/auth-client";
 
 interface RecentMeeting {
   _id: string;
@@ -25,7 +25,7 @@ export default function RecentMeetings({ showAll }: RecentMeetingsProps) {
   const [recentMeetings, setRecentMeetings] = useState<RecentMeeting[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const { data: session } = useSession();
+  const { data: session } = authClient.useSession();
   const user = session?.user;
 
   useEffect(() => {

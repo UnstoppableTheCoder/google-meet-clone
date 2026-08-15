@@ -1,4 +1,3 @@
-import { signIn } from "@/lib/auth-client";
 import { signInSchema } from "@/validation/user.validation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@repo/ui/components/button";
@@ -11,6 +10,7 @@ import { toast } from "sonner";
 import * as z from "zod";
 import Link from "next/link";
 import SocialAuth from "../../shared/components/social-auth";
+import { authClient } from "@/lib/auth-client";
 
 type SignInSchema = z.infer<typeof signInSchema>;
 
@@ -30,7 +30,7 @@ export default function SigninForm() {
   });
 
   const onSubmit: SubmitHandler<SignInSchema> = async (payload) => {
-    const { data, error } = await signIn.email({
+    const { data, error } = await authClient.signIn.email({
       ...payload,
       callbackURL: "/dashboard",
       rememberMe: true,

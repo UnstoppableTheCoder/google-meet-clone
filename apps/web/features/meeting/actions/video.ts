@@ -1,44 +1,74 @@
 "use server";
 
-import { chatsCollection, meetingsCollection } from "@repo/db";
+import { prisma } from "@repo/db";
 import { s3 } from "@/lib/s3";
-import { DeleteObjectCommand } from "@aws-sdk/client-s3";
+import { DeleteObjectsCommand } from "@aws-sdk/client-s3";
 
 export const removeChatsAndFiles = async (
   meetingId: string,
   fileNames: string[],
 ) => {
-  const chats = await chatsCollection();
-  await chats.deleteMany({ meetingId });
+  try {
+    // Delete chat messages.
+    // ChatFile records are automatically deleted because
+    // ChatFile.message has onDelete: Cascade.
+    await prisma.chatMessage.deleteMany({
+      where: {
+        meetingId,
+      },
+    });
 
-  // Delete Files
-  fileNames.forEach(async (fileName) => {
-    await s3.send(
-      new DeleteObjectCommand({
-        Bucket: process.env.AWS_BUCKET,
-        Key: `uploads/${fileName}`,
-      }),
-    );
-  });
+    // Delete actual files from S3
+    if (fileNames.length > 0) {
+      await s3.send(
+        new DeleteObjectsCommand({
+          Bucket: process.env.AWS_BUCKET,
+          Delete: {
+            Objects: fileNames.map((fileName) => ({
+              Key: `uploads/${fileName}`,
+            })),
+          },
+        }),
+      );
+    }
 
-  console.log("Chats & Files deleted successfully");
+    console.log("Chats & Files deleted successfully");
+
+    return {
+      success: true,
+      message: "Chats & Files deleted successfully",
+    };
+  } catch (error) {
+    console.error("Failed to delete chats & files:", error);
+
+    return {
+      success: false,
+      message: "Failed to delete chats & files",
+    };
+  }
 };
 
 export const getMeetingInfo = async (meetingId: string, userId: string) => {
   try {
-    const meetings = await meetingsCollection();
-    const meeting = await meetings.findOne({ meetingId, userId });
+    const meeting = await prisma.meeting.findFirst({
+      where: {
+        meetingId,
+        userId,
+      },
+    });
 
     return {
       success: true,
       message: "Successfully fetched meeting info",
-      meeting: JSON.parse(JSON.stringify(meeting)),
+      meeting,
     };
   } catch (error) {
+    console.error("Failed to fetch meeting info:", error);
+
     return {
       success: false,
       message: "Failed to fetch meeting info",
-      meeting: {},
+      meeting: null,
     };
   }
 };

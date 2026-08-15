@@ -6,14 +6,14 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Sparkles, ArrowRight, ShieldCheck, Zap, Video } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
-import { useSession } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth-client";
 
 // 👉 Replace with your preview image URL
 const PREVIEW_IMAGE_URL = "./meeting-preview.png";
 
 export default function HomePage() {
   const router = useRouter();
-  const session = useSession();
+  const session = authClient.useSession();
   const user = session.data?.user;
 
   if (user) {

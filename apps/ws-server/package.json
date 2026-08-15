@@ -4,7 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "bun run ./src/server.ts"
+    "dev": "tsx ./src/server.ts"
   },
   "devDependencies": {
     "@types/bun": "latest",
@@ -14,9 +14,10 @@
     "typescript": "^5"
   },
   "dependencies": {
+    "@repo/auth": "*",
     "@repo/constants": "*",
     "@repo/types": "*",
-    "@repo/auth": "*",
+    "tsx": "^4.23.12",
     "url": "^0.11.4",
     "uuid": "^13.0.0",
     "ws": "^8.19.0"

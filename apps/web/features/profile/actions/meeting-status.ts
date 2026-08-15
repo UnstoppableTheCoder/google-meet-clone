@@ -1,11 +1,19 @@
 "use server";
 
-import { meetingsCollection } from "@repo/db";
+import { prisma } from "@repo/db";
 
 export const getMeetingsStatus = async (userId: string) => {
   try {
-    const meetings = await meetingsCollection();
-    const meetingsList = await meetings.find({ userId }).toArray();
+    const meetingsList = await prisma.meeting.findMany({
+      where: {
+        userId,
+      },
+      select: {
+        isHost: true,
+        startTime: true,
+        endTime: true,
+      },
+    });
 
     const meetingsInfo = {
       hostedMeetings: 0,
@@ -14,8 +22,12 @@ export const getMeetingsStatus = async (userId: string) => {
     };
 
     meetingsList.forEach((meeting) => {
-      const timeSpentInSec = (meeting.endTime - meeting.startTime) / 1000;
-      meetingsInfo.totalSpentTimeInSec += timeSpentInSec;
+      if (meeting.startTime && meeting.endTime) {
+        const timeSpentInSec =
+          (meeting.endTime.getTime() - meeting.startTime.getTime()) / 1000;
+
+        meetingsInfo.totalSpentTimeInSec += timeSpentInSec;
+      }
 
       if (meeting.isHost) {
         meetingsInfo.hostedMeetings += 1;
@@ -30,6 +42,8 @@ export const getMeetingsStatus = async (userId: string) => {
       meetingsInfo,
     };
   } catch (error) {
+    console.error("Error fetching meetings info:", error);
+
     return {
       success: false,
       message: "Error fetching meetings info",

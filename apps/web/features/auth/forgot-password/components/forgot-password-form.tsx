@@ -1,4 +1,4 @@
-import { requestPasswordReset } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth-client";
 import { forgotPasswordSchema } from "@/validation/user.validation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@repo/ui/components/button";
@@ -26,7 +26,7 @@ export default function ForgotPasswordForm() {
   });
 
   const onSubmit = async ({ email }: ForgotPasswordPayload) => {
-    const { data, error } = await requestPasswordReset({
+    const { data, error } = await authClient.requestPasswordReset({
       email,
       redirectTo: `${process.env.NEXT_PUBLIC_WEB_BASE_URL}/reset-password`,
     });

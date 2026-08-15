@@ -1,4 +1,4 @@
-import { signUp } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth-client";
 import { signupSchema } from "@/validation/user.validation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@repo/ui/components/button";
@@ -32,7 +32,7 @@ export default function SignupForm() {
   });
 
   const onSubmit: SubmitHandler<SignupSchema> = async (payload) => {
-    const { data, error } = await signUp.email(
+    const { data, error } = await authClient.signUp.email(
       {
         ...payload,
         image: `${process.env.NEXT_PUBLIC_UPLOADS_BASE_URL}/logo.png`,

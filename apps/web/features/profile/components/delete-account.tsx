@@ -1,6 +1,6 @@
 "use client";
 
-import { deleteUser } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth-client";
 import { AlertTriangle } from "lucide-react";
 import React from "react";
 import { toast } from "sonner";
@@ -12,7 +12,7 @@ export default function DeleteAccount() {
     );
     if (!confirmed) return;
 
-    const { error } = await deleteUser({ callbackURL: "/goodbye" });
+    const { error } = await authClient.deleteUser({ callbackURL: "/goodbye" });
     if (error) toast.error(error.message);
     else toast.success("An email has been sent to confirm the deletion");
   };

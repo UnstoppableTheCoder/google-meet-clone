@@ -1,6 +1,6 @@
 "use server";
 
-import { meetingsCollection } from "@repo/db";
+import { prisma } from "@repo/db";
 
 export const saveEndMeetingHistory = async (
   userId: string,
@@ -8,20 +8,20 @@ export const saveEndMeetingHistory = async (
   meetingId: string,
 ) => {
   try {
-    const meetings = await meetingsCollection();
-    await meetings.findOneAndUpdate(
-      { userId, meetingId },
-      {
-        $set: {
-          isHost,
-          endTime: new Date(),
-        },
+    await prisma.meeting.update({
+      where: {
+        userId,
+        meetingId,
       },
-    );
+      data: {
+        isHost,
+        endTime: new Date(),
+      },
+    });
 
     console.log("Successfully saved end meeting info");
   } catch (error) {
-    console.log("Failed to save end meeting info");
+    console.error("Failed to save end meeting info:", error);
   }
 };
 
@@ -30,11 +30,15 @@ export const deleteMeetingHistory = async (
   meetingId: string,
 ) => {
   try {
-    const meetings = await meetingsCollection();
-    await meetings.deleteOne({ userId, meetingId });
+    await prisma.meeting.delete({
+      where: {
+        userId,
+        meetingId,
+      },
+    });
 
     console.log("Meeting history deleted successfully");
   } catch (error) {
-    console.log("Error deleting meeting history");
+    console.error("Error deleting meeting history:", error);
   }
 };

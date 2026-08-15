@@ -1,4 +1,4 @@
-import { signIn } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth-client";
 import { Button } from "@repo/ui/components/button";
 import Link from "next/link";
 import React from "react";
@@ -11,7 +11,7 @@ export default function SocialAuth({
   isSignupPage: boolean;
 }) {
   const handleContinueWithGoogle = async () => {
-    await signIn.social({
+    await authClient.signIn.social({
       provider: "google",
       callbackURL: "/dashboard",
       errorCallbackURL: "/error",
@@ -20,7 +20,7 @@ export default function SocialAuth({
   };
 
   const handleContinueWithGithub = async () => {
-    await signIn.social({
+    await authClient.signIn.social({
       provider: "github",
       callbackURL: "/dashboard",
       errorCallbackURL: "/error",

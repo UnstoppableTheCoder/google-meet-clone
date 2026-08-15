@@ -3,7 +3,7 @@
   "module": "index.ts",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/lib/auth.ts"
   },
   "private": true,
   "devDependencies": {

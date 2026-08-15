@@ -1,6 +1,6 @@
 "use server";
 
-import { meetingsCollection } from "@repo/db";
+import { prisma } from "@repo/db";
 
 interface MeetingPayloadType {
   userId: string;
@@ -15,18 +15,25 @@ export const saveMeetingHistory = async (
   meetingPayload: MeetingPayloadType,
 ) => {
   try {
-    const { userId, meetingId } = meetingPayload;
-    const meetings = await meetingsCollection();
-    const meeting = await meetings.findOne({ userId, meetingId });
+    const { meetingId } = meetingPayload;
+
+    const meeting = await prisma.meeting.findUnique({
+      where: {
+        meetingId,
+      },
+    });
 
     if (meeting) {
       console.log("Meeting info is already saved in db");
       return;
     }
 
-    await meetings.insertOne(meetingPayload);
+    await prisma.meeting.create({
+      data: meetingPayload,
+    });
+
     console.log("Successfully saved start meeting info");
   } catch (error) {
-    console.log("Failed to save start meeting info");
+    console.error("Failed to save start meeting info:", error);
   }
 };

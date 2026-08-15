@@ -5,9 +5,9 @@ import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { changePasswordSchema } from "@/validation/user.validation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { changePassword } from "@/lib/auth-client";
 import { toast } from "sonner";
 import { KeyRound } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
 
 type ChangePassword = z.infer<typeof changePasswordSchema>;
 
@@ -23,7 +23,7 @@ export default function ChangePassword() {
   } = useForm<ChangePassword>({ resolver: zodResolver(changePasswordSchema) });
 
   const onSubmit = async (payload: ChangePassword) => {
-    const { error } = await changePassword({
+    const { error } = await authClient.changePassword({
       newPassword: payload.currentPassword,
       currentPassword: payload.confirmPassword,
       revokeOtherSessions: true,

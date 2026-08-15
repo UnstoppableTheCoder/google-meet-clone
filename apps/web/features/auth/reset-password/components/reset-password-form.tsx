@@ -1,6 +1,6 @@
 "use client";
 
-import { resetPassword } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth-client";
 import { resetPasswordSchema } from "@/validation/user.validation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@repo/ui/components/button";
@@ -42,7 +42,7 @@ export default function ResetPasswordForm() {
     newPassword,
     confirmPassword,
   }: ResetPasswordPayload) => {
-    const { data, error } = await resetPassword({
+    const { data, error } = await authClient.resetPassword({
       newPassword,
       token,
     });

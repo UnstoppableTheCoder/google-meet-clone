@@ -1,6 +1,6 @@
 "use client";
 
-import { updateUser, useSession } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth-client";
 import { profileSchema } from "@/validation/user.validation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { Dispatch, SetStateAction } from "react";
@@ -23,7 +23,7 @@ export default function ProfileForm({
     formState: { errors, isSubmitting },
   } = useForm<ProfileSchema>({ resolver: zodResolver(profileSchema) });
 
-  const { data: session } = useSession();
+  const { data: session } = authClient.useSession();
   const user = session?.user;
 
   const onSubmit = async (payload: ProfileSchema) => {
@@ -48,7 +48,7 @@ export default function ProfileForm({
     });
     const result = await response.json();
 
-    const { error } = await updateUser({
+    const { error } = await authClient.updateUser({
       name: payload.name,
       image: result.url,
     });

@@ -1,6 +1,6 @@
 "use client";
 
-import { signOut, useSession } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth-client";
 import { Avatar } from "@repo/ui/components/avatar";
 import {
   DropdownMenu,
@@ -23,18 +23,16 @@ import React from "react";
 
 export default function AvatarDropDown() {
   const router = useRouter();
-  const { data: session } = useSession();
+  const { data: session } = authClient.useSession();
   const user = session?.user;
 
   const handleLogout = async () => {
-    await signOut({
+    await authClient.signOut({
       fetchOptions: {
         onSuccess: () => router.push("/sign-in"),
       },
     });
   };
-
-  console.log(user);
 
   return (
     <DropdownMenu>
