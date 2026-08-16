@@ -7,7 +7,7 @@ export const useMeetingMedia = create<State & Actions>()(
     localStream: null,
     screenStream: null,
     reactions: [],
-
+    recordingStartedAt: null,
     screenShare: false,
     isRecording: false,
     remoteStreamVersion: 0,

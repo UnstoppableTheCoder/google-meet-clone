@@ -1,0 +1,13 @@
+/*
+  Warnings:
+
+  - You are about to drop the column `isHost` on the `Meeting` table. All the data in the column will be lost.
+  - You are about to drop the column `meetingId` on the `Meeting` table. All the data in the column will be lost.
+
+*/
+-- DropIndex
+DROP INDEX "Meeting_meetingId_key";
+
+-- AlterTable
+ALTER TABLE "Meeting" DROP COLUMN "isHost",
+DROP COLUMN "meetingId";

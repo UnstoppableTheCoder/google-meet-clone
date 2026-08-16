@@ -6,6 +6,10 @@ import { useRouter } from "next/navigation";
 import { Plus, ArrowRight, Link2, Keyboard } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
+import { authClient } from "@/lib/auth-client";
+import { createMeeting } from "../actions/meeting";
+import { toast } from "sonner";
+import { flushAllTraces } from "next/dist/trace";
 
 /**
  * Extracts a meeting ID from either:
@@ -36,14 +40,41 @@ function extractMeetingId(input: string): string | null {
 export default function JoinMeeting() {
   const [joinInput, setJoinInput] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [creatingMeeting, setCreatingMeeting] = useState(false);
+
   const router = useRouter();
+  const { data: session } = authClient.useSession();
+  const user = session?.user;
 
   const isUrl = /^https?:\/\//i.test(joinInput.trim());
   const canJoin = joinInput.trim().length > 0;
 
-  const handleCreateMeeting = () => {
-    const meetingId = crypto.randomBytes(5).toString("hex");
-    router.push(`/meeting/${meetingId}`);
+  const handleCreateMeeting = async () => {
+    if (!user?.id) return;
+
+    setCreatingMeeting(true);
+
+    try {
+      const meeting = await createMeeting({
+        userId: user.id,
+        meetingTitle: "Meet",
+        isHost: false,
+        startTime: new Date(),
+        endTime: null,
+      });
+
+      if (!meeting) {
+        toast.error("Meeting does not exist");
+        return;
+      }
+
+      router.push(`/meeting/${meeting.id}`);
+    } catch (error) {
+      console.log("Error creating the meeting: ", error);
+      toast.error("Error creating the meeting");
+    } finally {
+      setCreatingMeeting(false);
+    }
   };
 
   const handleJoinMeeting = () => {
@@ -55,6 +86,10 @@ export default function JoinMeeting() {
     setError(null);
     router.push(`/meeting/${id}`);
   };
+
+  if (creatingMeeting) {
+    return <div>Creating the meeting.....</div>;
+  }
 
   return (
     <div className="w-full" data-testid="join-meeting-row">

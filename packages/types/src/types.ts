@@ -30,6 +30,7 @@ export type FileType =
 
 export type File = {
   fileName: string;
-  fileType: FileType;
+  // fileType: FileType;
+  fileType: string;
   fileUrl: string; // Todo: Change it to fileBlobUrl
 };

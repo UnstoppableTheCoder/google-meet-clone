@@ -140,7 +140,7 @@ export function handleInformOthersAboutLeftParticipant({
 }
 
 export function handleReceiveMessage({
-  _id,
+  id,
   senderId,
   sendTo,
   meetingId,
@@ -148,7 +148,7 @@ export function handleReceiveMessage({
   files,
 }: ChatPayload) {
   const setChat = useChat.getState().setChat;
-  setChat({ _id, senderId, sendTo, meetingId, chatMessage, files });
+  setChat({ id, senderId, sendTo, meetingId, chatMessage, files });
 }
 
 export function handleHandRaise(payload: HandRaisePayload) {

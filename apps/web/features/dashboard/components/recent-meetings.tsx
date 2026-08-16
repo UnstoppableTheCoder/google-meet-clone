@@ -3,16 +3,16 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Video, Inbox } from "lucide-react";
-import { getRecentMeetings } from "../actions/recent-meetings";
+import { getRecentMeetings } from "../actions/meeting";
 import { authClient } from "@/lib/auth-client";
 
 interface RecentMeeting {
-  _id: string;
+  id: string;
   userId: string;
   meetingId: string;
   meetingTitle: string;
-  startTime: Date;
-  endTime: Date;
+  startTime: Date | null;
+  endTime: Date | null;
 }
 
 const INITIAL_COUNT = 8;
@@ -92,7 +92,7 @@ export default function RecentMeetings({ showAll }: RecentMeetingsProps) {
           >
             {visibleMeetings.map((meeting, index) => (
               <motion.div
-                key={meeting._id ?? meeting.meetingId}
+                key={meeting.id ?? meeting.meetingId}
                 initial={{ x: 40, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
                 transition={{
@@ -119,7 +119,9 @@ export default function RecentMeetings({ showAll }: RecentMeetingsProps) {
                     {meeting.meetingTitle}
                   </h3>
                   <p className="mt-0.5 font-mono text-[11px] uppercase tracking-wider tabular-nums text-white/50">
-                    {getDuration(meeting.startTime, meeting.endTime)}
+                    {meeting.startTime &&
+                      meeting.endTime &&
+                      getDuration(meeting.startTime, meeting.endTime)}
                   </p>
                 </div>
               </motion.div>

@@ -19,7 +19,6 @@ import ControlBar from "./components/control-bar/control-bar";
 
 import type { Participant } from "@repo/types";
 import { useMeetingMedia } from "@/store/meeting-media";
-import { saveMeetingHistory } from "./actions/meeting-history";
 import { authClient } from "@/lib/auth-client";
 
 const REACTION_TTL_MS = 2700;
@@ -114,15 +113,6 @@ export default function MeetingPage() {
       micOn: false,
       cameraOn: false,
       handRaised: false,
-    });
-
-    saveMeetingHistory({
-      userId: user.id,
-      isHost: false,
-      meetingId,
-      meetingTitle: MEETING_TITLE,
-      startTime: new Date(),
-      endTime: null,
     });
 
     const ws = setWsConnection(user.id, meetingId, sessionToken);

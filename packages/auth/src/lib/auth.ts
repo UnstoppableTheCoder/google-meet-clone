@@ -26,11 +26,7 @@ export const auth = betterAuth({
     },
   },
   user: {
-    additionalFields: {
-      image: {
-        type: "string",
-      },
-    },
+    additionalFields: {},
     changeEmail: {
       enabled: true,
       updateEmailWithoutVerification: true,
@@ -83,4 +79,3 @@ export const auth = betterAuth({
 });
 
 export type Session = typeof auth.$Infer.Session;
-export type User = typeof auth.$Infer.Session.user;

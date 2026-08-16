@@ -54,7 +54,7 @@ export const useMeeting = create<State & Actions>()(
         };
       }),
 
-    setLeftParticipant: (leftParticipant: Participant) => {
+    setLeftParticipant: (leftParticipant: Participant | null) => {
       if (!leftParticipant) return;
 
       set({ leftParticipant });

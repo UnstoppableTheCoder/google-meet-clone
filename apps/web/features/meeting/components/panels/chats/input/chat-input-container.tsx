@@ -70,7 +70,7 @@ export default function ChatInputContainer({
     if (!chatMessage.trim() && files.length === 0) return;
 
     const chatPayload = {
-      _id: uuidv4(),
+      id: uuidv4(),
       senderId: currentParticipant.id,
       sendTo,
       meetingId: currentParticipant.meetingId,
@@ -87,7 +87,7 @@ export default function ChatInputContainer({
       }),
     );
 
-    const res = await saveChatToDB(chatPayload);
+    await saveChatToDB(chatPayload);
 
     setChatMessage("");
     setFiles([]);

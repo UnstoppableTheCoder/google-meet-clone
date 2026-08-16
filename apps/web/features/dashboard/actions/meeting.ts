@@ -2,6 +2,14 @@
 
 import { prisma } from "@repo/db";
 
+interface MeetingPayloadType {
+  userId: string;
+  isHost: boolean;
+  meetingTitle: string;
+  startTime: Date | null;
+  endTime: Date | null;
+}
+
 export const getRecentMeetings = async (userId: string) => {
   try {
     const meetingsHistory = await prisma.meeting.findMany({
@@ -26,5 +34,19 @@ export const getRecentMeetings = async (userId: string) => {
       message: "Error fetching the Meetings History",
       meetingsHistory: [],
     };
+  }
+};
+
+export const createMeeting = async (meetingPayload: MeetingPayloadType) => {
+  try {
+    const meeting = await prisma.meeting.create({
+      data: meetingPayload,
+    });
+
+    console.log("Successfully saved start meeting info");
+
+    return meeting;
+  } catch (error) {
+    console.error("Failed to save start meeting info:", error);
   }
 };

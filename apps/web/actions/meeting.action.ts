@@ -11,7 +11,7 @@ export const saveEndMeetingHistory = async (
     await prisma.meeting.update({
       where: {
         userId,
-        meetingId,
+        id: meetingId,
       },
       data: {
         isHost,
@@ -33,7 +33,7 @@ export const deleteMeetingHistory = async (
     await prisma.meeting.delete({
       where: {
         userId,
-        meetingId,
+        id: meetingId,
       },
     });
 

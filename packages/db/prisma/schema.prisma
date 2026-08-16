@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -33,9 +32,7 @@ model Meeting {
   userId String
   user   User   @relation(fields: [userId], references: [id])
 
-  isHost Boolean @default(false)
-
-  meetingId    String @unique
+  isHost       Boolean
   meetingTitle String
 
   startTime DateTime?
@@ -50,7 +47,7 @@ model Meeting {
 }
 
 model ChatMessage {
-  id String @id @default(uuid())
+  id String @id
 
   senderId String
   sender   User   @relation(fields: [senderId], references: [id])
@@ -132,4 +129,4 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
-w}
+}

@@ -6,14 +6,48 @@ import { Video, Plus, Link2 } from "lucide-react";
 import { motion } from "framer-motion";
 import JoinMeeting from "@/features/welcome/components/join-meeting";
 import { Button } from "@repo/ui/components/button";
+import { authClient } from "@/lib/auth-client";
+import { useState } from "react";
+import { createMeeting } from "../dashboard/actions/meeting";
+import { toast } from "sonner";
 
 export default function WelcomePage() {
   const router = useRouter();
+  const { data: session } = authClient.useSession();
+  const user = session?.user;
+  const [creatingMeeting, setCreatingMeeting] = useState(false);
 
-  const handleCreateMeeting = () => {
-    const meetingId = crypto.randomBytes(5).toString("hex");
-    router.push(`/meeting/${meetingId}`);
+  const handleCreateMeeting = async () => {
+    if (!user?.id) return;
+
+    setCreatingMeeting(true);
+
+    try {
+      const meeting = await createMeeting({
+        userId: user.id,
+        meetingTitle: "Meet",
+        isHost: false,
+        startTime: new Date(),
+        endTime: null,
+      });
+
+      if (!meeting) {
+        toast.error("Meeting does not exist");
+        return;
+      }
+
+      router.push(`/meeting/${meeting.id}`);
+    } catch (error) {
+      console.log("Error creating the meeting: ", error);
+      toast.error("Error creating the meeting");
+    } finally {
+      setCreatingMeeting(false);
+    }
   };
+
+  if (creatingMeeting) {
+    return <div>Creating the meeting....</div>;
+  }
 
   return (
     <div className="relative min-h-screen bg-[#0b0d10] px-4 py-24">

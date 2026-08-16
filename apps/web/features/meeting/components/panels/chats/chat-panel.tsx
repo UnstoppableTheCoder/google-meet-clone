@@ -95,7 +95,7 @@ export default function ChatPanel() {
         ) : (
           <div className="flex flex-col gap-4">
             {chats.map((chat, index) => (
-              <ChatMessage key={chat._id ?? index} chat={chat} />
+              <ChatMessage key={chat.id ?? index} chat={chat} />
             ))}
           </div>
         )}

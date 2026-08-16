@@ -13,7 +13,7 @@ export default function ChatMessage({ chat }: { chat: ChatPayload }) {
 
   return (
     <div
-      data-testid={`chat-msg-${chat._id}`}
+      data-testid={`chat-msg-${chat.id}`}
       className={cn("flex w-full", isSender ? "justify-end" : "justify-start")}
     >
       <div className="max-w-[88%]">
