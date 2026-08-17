@@ -12,7 +12,6 @@ export const useMeeting = create<State & Actions>()(
     newlyJoinedParticipant: null,
     joiningParticipants: [],
     leftParticipant: null,
-    openModal: false,
     activePanel: "none",
     isEnded: false,
     pinnedId: null,
@@ -80,8 +79,6 @@ export const useMeeting = create<State & Actions>()(
       })),
 
     resetJoiningParticipants: () => set({ joiningParticipants: [] }),
-
-    setOpenModal: (openModal: boolean) => set({ openModal }),
 
     setActivePanel: (activePanel: ActivePanel) => set({ activePanel }),
 
@@ -192,7 +189,6 @@ export const useMeeting = create<State & Actions>()(
         newlyJoinedParticipant: null,
         joiningParticipants: [],
         leftParticipant: null,
-        openModal: false,
         activePanel: "none",
         isEnded: false,
       });

@@ -62,11 +62,8 @@ function CtrlBtn({ active, danger, onClick, label, children, testid }: any) {
   );
 }
 
-/**
- * Row item used inside the "More options" popover on small screens.
- * Mirrors the same styling language (rounded-full pills, blue accent for
- * active) but laid out as a full-width row with icon + label.
- */
+
+// Row item used inside the "More options" popover on small screens, Mirrors the same styling language
 function MoreMenuItem({
   active,
   onClick,
@@ -122,11 +119,9 @@ export default function ControlBar({
   const activePanel = useMeeting((state) => state.activePanel);
   const screenShare = useMeetingMedia((state) => state.screenShare);
   const isRecording = useMeetingMedia((state) => state.isRecording);
-  const endMeetingRef = useRef<HTMLDialogElement | null>(null);
 
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
-  const [mobileEmojiOpen, setMobileEmojiOpen] = useState(false);
 
   const currentParticipant = useMeeting((state) => state.currentParticipant);
   const setCurrentParticipantHandRaise = useMeeting(

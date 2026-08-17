@@ -5,7 +5,6 @@ import { useChat } from "@/store/chat";
 import { useMeetingMedia } from "@/store/meeting-media";
 import { getWSConnection } from "@/lib/socket-manager";
 import { labels, types } from "@repo/constants";
-import { saveEndMeetingHistory } from "@/actions/meeting.action";
 import { PhoneOff, AlertTriangle, ArrowLeft } from "lucide-react";
 import {
   Dialog,
@@ -16,6 +15,7 @@ import {
 } from "@repo/ui/components/dialog";
 import { Button } from "@repo/ui/components/button";
 import { removeChatsAndFiles } from "../../actions/video";
+import { saveEndMeeting } from "@/actions/meetings";
 
 type Props = {
   open: boolean;
@@ -36,13 +36,13 @@ export default function EndMeetingModal({ open, onOpenChange }: Props) {
   const chats = useChat((state) => state.chats);
 
   const [view, setView] = useState<View>("default");
-  const [isProcessing, setIsProcessing] = useState(false);
+  const [isEnding, setIsEnding] = useState(false);
 
   // Reset the internal view whenever the modal closes so it opens fresh next time
   useEffect(() => {
     if (!open) {
       setView("default");
-      setIsProcessing(false);
+      setIsEnding(false);
     }
   }, [open]);
 
@@ -69,7 +69,7 @@ export default function EndMeetingModal({ open, onOpenChange }: Props) {
 
     router.push("/dashboard");
 
-    await saveEndMeetingHistory(
+    await saveEndMeeting(
       currentParticipant.id,
       currentParticipant.isHost,
       currentParticipant.meetingId,
@@ -81,7 +81,8 @@ export default function EndMeetingModal({ open, onOpenChange }: Props) {
 
   // This is the actual end-for-everyone action — only runs after confirmation
   const handleEndMeeting = async () => {
-    setIsProcessing(true);
+    setIsEnding(true);
+
     const ws = getWSConnection();
     ws?.send(
       JSON.stringify({
@@ -95,7 +96,7 @@ export default function EndMeetingModal({ open, onOpenChange }: Props) {
 
     router.push("/dashboard");
     await removeChatsAndFiles(currentParticipant.meetingId, fileNames);
-    await saveEndMeetingHistory(
+    await saveEndMeeting(
       currentParticipant.id,
       currentParticipant.isHost,
       currentParticipant.meetingId,
@@ -225,7 +226,7 @@ export default function EndMeetingModal({ open, onOpenChange }: Props) {
                 data-testid="end-meeting-back"
                 variant="ghost"
                 onClick={handleBackToDefault}
-                disabled={isProcessing}
+                disabled={isEnding}
                 aria-label="Go back"
                 className="h-10 rounded-full px-4 text-sm font-medium bg-white/5 border border-white/10 text-white/80 hover:bg-white/10 hover:text-white transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/40"
               >
@@ -237,7 +238,7 @@ export default function EndMeetingModal({ open, onOpenChange }: Props) {
                 <Button
                   data-testid="end-meeting-confirm-cancel"
                   variant="ghost"
-                  disabled={isProcessing}
+                  disabled={isEnding}
                   aria-label="Cancel"
                   className="h-10 rounded-full px-4 text-sm font-medium bg-white/5 border border-white/10 text-white/80 hover:bg-white/10 hover:text-white transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/40"
                 >
@@ -248,11 +249,11 @@ export default function EndMeetingModal({ open, onOpenChange }: Props) {
               <Button
                 data-testid="end-meeting-confirm-end-all"
                 onClick={handleEndMeeting}
-                disabled={isProcessing}
+                disabled={isEnding}
                 aria-label="Confirm end meeting for everyone"
                 className="h-10 rounded-full px-4 text-sm font-medium bg-red-500 text-white hover:bg-red-500/90 transition-colors focus-visible:ring-2 focus-visible:ring-red-500/40 shadow-sm shadow-red-500/20 disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                {isProcessing ? "Ending..." : "Yes, end for everyone"}
+                {isEnding ? "Ending..." : "Yes, end for everyone"}
               </Button>
             </div>
           </div>

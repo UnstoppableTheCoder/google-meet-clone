@@ -50,3 +50,17 @@ export const createMeeting = async (meetingPayload: MeetingPayloadType) => {
     console.error("Failed to save start meeting info:", error);
   }
 };
+
+export const getMeeting = async (meetingId: string) => {
+  try {
+    const meeting = await prisma.meeting.findFirst({
+      where: {
+        meetingId,
+      },
+    });
+
+    return meeting;
+  } catch (error) {
+    console.log("Failed to get meeting info: ", error);
+  }
+};

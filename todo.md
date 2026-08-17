@@ -1,4 +1,6 @@
-# on dashboard - save the meeting in db first - get the id & then redirect to the meeting page
+# Fix the join meeting -> generate uuid & save it while creating the meeting & joining
+
+# Don't save meetingId by default - because that needs to changed when you join
 
 # Add as many features of Better Auth as possible
 

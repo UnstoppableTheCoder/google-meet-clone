@@ -2,7 +2,7 @@
 
 import { prisma } from "@repo/db";
 
-export const saveEndMeetingHistory = async (
+export const saveEndMeeting = async (
   userId: string,
   isHost: boolean,
   meetingId: string,
@@ -25,7 +25,7 @@ export const saveEndMeetingHistory = async (
   }
 };
 
-export const deleteMeetingHistory = async (
+export const deleteMeeting = async (
   userId: string,
   meetingId: string,
 ) => {

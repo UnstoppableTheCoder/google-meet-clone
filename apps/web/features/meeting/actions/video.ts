@@ -52,7 +52,7 @@ export const getMeetingInfo = async (meetingId: string, userId: string) => {
   try {
     const meeting = await prisma.meeting.findFirst({
       where: {
-        id: meetingId,
+        meetingId,
         userId,
       },
     });

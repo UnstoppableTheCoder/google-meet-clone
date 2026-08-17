@@ -8,7 +8,6 @@ export interface State {
   newlyJoinedParticipant: Participant | null;
   joiningParticipants: Participant[];
   leftParticipant: Participant | null;
-  openModal: boolean;
   activePanel: ActivePanel;
   isEnded: boolean;
   pinnedId: string | null;
@@ -26,7 +25,6 @@ export interface Actions {
   setJoiningParticipants: (joiningParticipant: Participant) => void;
   removeJoiningParticipant: (id: string) => void;
   resetJoiningParticipants: () => void;
-  setOpenModal: (openModal: boolean) => void;
   setActivePanel: (activePanel: ActivePanel) => void;
   setOtherParticipantLocalCamera: (
     cameraOn: boolean,

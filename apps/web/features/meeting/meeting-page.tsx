@@ -149,7 +149,7 @@ export default function MeetingPage() {
     toast.info(`${newlyJoinedParticipant.username} joined the meeting`);
   }, [newlyJoinedParticipant]);
 
-  // ---------- Toast: only new join requests (delta) ----------
+  // Toast: only new join requests
   useEffect(() => {
     const prev = prevJoiningIdsRef.current;
     for (const p of joiningParticipants) {
@@ -160,7 +160,7 @@ export default function MeetingPage() {
     prevJoiningIdsRef.current = new Set(joiningParticipants.map((p) => p.id));
   }, [joiningParticipants]);
 
-  // ---------- Waiting-for-host card (debounced entry, hides on join) ----------
+  // Waiting-for-host card (debounced entry, hides on join)
   useEffect(() => {
     if (hasJoined) {
       setShowPermissionMessage(false);
@@ -173,11 +173,10 @@ export default function MeetingPage() {
     return () => clearTimeout(t);
   }, [hasJoined]);
 
-  // ---------- Meeting ended by host ----------
+  // Meeting ended by host - redirection happens when the otherParticipants are informed
   useEffect(() => {
     if (!isEnded) return;
     toast.success("Host ended the meeting");
-    // router.push("/dashboard");
   }, [isEnded, router]);
 
   // ---------- Cleanup pending reaction timers on unmount ----------
@@ -227,8 +226,6 @@ export default function MeetingPage() {
   const onToggleTheme = useCallback(() => {
     // TODO: theme switch
   }, []);
-
-  console.log({ reactions });
 
   return (
     <div

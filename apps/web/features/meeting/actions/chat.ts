@@ -6,6 +6,7 @@ import { ChatPayload } from "@repo/types";
 export async function saveChatToDB(chatPayload: ChatPayload) {
   const { files, ...messageData } = chatPayload;
 
+  console.log({ files, messageData });
   try {
     await prisma.chatMessage.create({
       data: {
@@ -57,6 +58,8 @@ export async function getChats(meetingId: string, userId: string) {
         createdAt: "asc",
       },
     });
+
+    console.log({ chats });
 
     return {
       success: true,

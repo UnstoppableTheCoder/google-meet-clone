@@ -138,6 +138,8 @@ export default function MeetingHeader({
     let cancelled = false;
     (async () => {
       const meetingInfo = await getMeetingInfo(meetingId, userId);
+      if (!meetingInfo.meeting) return;
+
       if (!cancelled) setStartTime(meetingInfo.meeting.startTime);
     })();
     return () => {

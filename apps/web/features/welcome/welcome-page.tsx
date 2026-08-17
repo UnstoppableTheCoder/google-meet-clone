@@ -1,15 +1,14 @@
 "use client";
 
-import crypto from "crypto";
 import { useRouter } from "next/navigation";
-import { Video, Plus, Link2 } from "lucide-react";
+import { useState } from "react";
+import { Video, Plus, Link2, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
+import { toast } from "sonner";
 import JoinMeeting from "@/features/welcome/components/join-meeting";
 import { Button } from "@repo/ui/components/button";
 import { authClient } from "@/lib/auth-client";
-import { useState } from "react";
 import { createMeeting } from "../dashboard/actions/meeting";
-import { toast } from "sonner";
 
 export default function WelcomePage() {
   const router = useRouter();
@@ -18,7 +17,11 @@ export default function WelcomePage() {
   const [creatingMeeting, setCreatingMeeting] = useState(false);
 
   const handleCreateMeeting = async () => {
-    if (!user?.id) return;
+    if (!user?.id) {
+      toast.error("Please sign in to create a meeting");
+      router.push("/sign-in");
+      return;
+    }
 
     setCreatingMeeting(true);
 
@@ -32,22 +35,20 @@ export default function WelcomePage() {
       });
 
       if (!meeting) {
-        toast.error("Meeting does not exist");
+        toast.error("Could not create meeting, please try again");
         return;
       }
 
-      router.push(`/meeting/${meeting.id}`);
+      router.push(`/meeting/${meeting.meetingId}`);
     } catch (error) {
-      console.log("Error creating the meeting: ", error);
+      console.error("Error creating the meeting: ", error);
       toast.error("Error creating the meeting");
     } finally {
       setCreatingMeeting(false);
     }
   };
 
-  if (creatingMeeting) {
-    return <div>Creating the meeting....</div>;
-  }
+  const isCreateDisabled = creatingMeeting || !user?.id;
 
   return (
     <div className="relative min-h-screen bg-[#0b0d10] px-4 py-24">
@@ -111,11 +112,36 @@ export default function WelcomePage() {
 
             <Button
               onClick={handleCreateMeeting}
+              disabled={isCreateDisabled}
+              aria-busy={creatingMeeting}
+              aria-label={
+                creatingMeeting ? "Creating meeting" : "Create a new meeting"
+              }
               data-testid="create-meeting-button"
-              aria-label="Create a new meeting"
-              className="mt-8 h-10 w-full rounded-full bg-blue-500 font-medium text-white shadow-none transition-colors hover:bg-blue-500/90 focus-visible:ring-2 focus-visible:ring-blue-500/40"
+              className="mt-8 flex h-10 w-full items-center justify-center gap-2 rounded-full bg-blue-500 font-medium text-white shadow-none transition-all hover:bg-blue-500/90 focus-visible:ring-2 focus-visible:ring-blue-500/40 disabled:cursor-not-allowed disabled:opacity-70"
             >
-              Create New Meeting
+              {creatingMeeting ? (
+                <motion.span
+                  key="loading"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="flex items-center gap-2"
+                >
+                  <Loader2
+                    className="h-4 w-4 animate-spin"
+                    aria-hidden="true"
+                  />
+                  Creating meeting…
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="idle"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                >
+                  Create New Meeting
+                </motion.span>
+              )}
             </Button>
           </motion.div>
 
