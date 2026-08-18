@@ -3,18 +3,22 @@
 import { prisma } from "@repo/db";
 
 interface MeetingPayloadType {
-  userId: string;
-  isHost: boolean;
-  meetingTitle: string;
-  startTime: Date | null;
-  endTime: Date | null;
+  meetingId: string;
+  title: string;
+  hostId: string;
+  startTime?: Date;
+  endTime?: Date;
 }
 
 export const getRecentMeetings = async (userId: string) => {
   try {
     const meetingsHistory = await prisma.meeting.findMany({
       where: {
-        userId,
+        participants: {
+          some: {
+            userId: userId,
+          },
+        },
       },
       orderBy: {
         endTime: "desc",
@@ -43,24 +47,133 @@ export const createMeeting = async (meetingPayload: MeetingPayloadType) => {
       data: meetingPayload,
     });
 
-    console.log("Successfully saved start meeting info");
+    const meetingParticipant = await prisma.meetingParticipant.create({
+      data: {
+        meetingId: meeting.id,
+        userId: meeting.hostId,
+        joinedAt: new Date(),
+      },
+    });
 
-    return meeting;
+    return {
+      success: true,
+      message: "Meeting created successfully",
+      meeting,
+      meetingParticipant,
+    };
   } catch (error) {
-    console.error("Failed to save start meeting info:", error);
+    console.error("Failed to create meeting:", error);
+
+    return {
+      success: false,
+      message: "Failed to create meeting",
+      meeting: null,
+      meetingParticipant: null,
+    };
   }
 };
 
 export const getMeeting = async (meetingId: string) => {
   try {
-    const meeting = await prisma.meeting.findFirst({
+    const meeting = await prisma.meeting.findUnique({
+      where: {
+        meetingId,
+      },
+      include: {
+        participants: true,
+      },
+    });
+
+    if (!meeting) {
+      return {
+        success: false,
+        message: "Meeting not found",
+        meeting: null,
+      };
+    }
+
+    return {
+      success: true,
+      message: "Fetched meeting info successfully",
+      meeting,
+    };
+  } catch (error) {
+    console.error("Failed to get meeting info:", error);
+
+    return {
+      success: false,
+      message: "Failed to fetch meeting info",
+      meeting: null,
+    };
+  }
+};
+
+export const joinMeeting = async (userId: string, meetingId: string) => {
+  try {
+    // Find the meeting
+    const meeting = await prisma.meeting.findUnique({
       where: {
         meetingId,
       },
     });
 
-    return meeting;
+    if (!meeting) {
+      return {
+        success: false,
+        message: "Meeting not found",
+        meeting: null,
+        participant: null,
+      };
+    }
+
+    // Check if user is already a participant
+    const existingParticipant = await prisma.meetingParticipant.findUnique({
+      where: {
+        meetingId_userId: {
+          meetingId: meeting.id,
+          userId,
+        },
+      },
+    });
+
+    let participant;
+
+    if (existingParticipant) {
+      // User is rejoining the meeting
+      participant = await prisma.meetingParticipant.update({
+        where: {
+          id: existingParticipant.id,
+        },
+        data: {
+          joinedAt: new Date(),
+          leftAt: null,
+        },
+      });
+    } else {
+      // First time joining this meeting
+      participant = await prisma.meetingParticipant.create({
+        data: {
+          meetingId: meeting.id,
+          userId,
+          joinedAt: new Date(),
+        },
+      });
+    }
+
+    return {
+      success: true,
+      message: "Joined meeting successfully",
+      meeting,
+      participant,
+    };
   } catch (error) {
-    console.log("Failed to get meeting info: ", error);
+    console.error("Failed to join meeting:", error);
+
+    return {
+      success: false,
+      message: "Failed to join meeting",
+      meeting: null,
+      participant: null,
+    };
   }
 };

@@ -69,11 +69,7 @@ export default function EndMeetingModal({ open, onOpenChange }: Props) {
 
     router.push("/dashboard");
 
-    await saveEndMeeting(
-      currentParticipant.id,
-      currentParticipant.isHost,
-      currentParticipant.meetingId,
-    );
+    await saveEndMeeting(currentParticipant.id, currentParticipant.meetingId);
     resetMeeting();
     resetMeetingMedia();
     resetChat();
@@ -95,12 +91,10 @@ export default function EndMeetingModal({ open, onOpenChange }: Props) {
     );
 
     router.push("/dashboard");
+
     await removeChatsAndFiles(currentParticipant.meetingId, fileNames);
-    await saveEndMeeting(
-      currentParticipant.id,
-      currentParticipant.isHost,
-      currentParticipant.meetingId,
-    );
+    await saveEndMeeting(currentParticipant.id, currentParticipant.meetingId);
+
     resetMeeting();
     resetMeetingMedia();
     resetChat();

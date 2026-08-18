@@ -59,8 +59,6 @@ export async function getChats(meetingId: string, userId: string) {
       },
     });
 
-    console.log({ chats });
-
     return {
       success: true,
       message: "Chats fetched successfully",

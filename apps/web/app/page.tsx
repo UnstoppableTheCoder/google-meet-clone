@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { Sparkles, ArrowRight, ShieldCheck, Zap, Video } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import { authClient } from "@/lib/auth-client";
+import { useEffect } from "react";
 
 // 👉 Replace with your preview image URL
 const PREVIEW_IMAGE_URL = "./meeting-preview.png";
@@ -16,9 +17,11 @@ export default function HomePage() {
   const session = authClient.useSession();
   const user = session.data?.user;
 
-  if (user) {
-    router.push("/dashboard");
-  }
+  useEffect(() => {
+    if (user) {
+      router.push("/dashboard");
+    }
+  }, [user]);
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#0b0d10]">

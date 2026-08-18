@@ -10,7 +10,7 @@ import { getWSConnection } from "@/lib/socket-manager";
 import { redirect } from "next/navigation";
 import { createPeerConnection } from "@/lib/peer-manager";
 import { useChat } from "@/store/chat";
-import { deleteMeeting, saveEndMeeting } from "@/actions/meetings";
+import { deleteMeetingParticipant, saveEndMeeting } from "@/actions/meetings";
 import { useMeetingMedia } from "@/store/meeting-media";
 
 const reactionTimers = new Map();
@@ -114,7 +114,7 @@ export async function handelDenyJoiningMeeting({
   console.log("Event: denyJoiningMeeting");
   const { id: userId, meetingId } = newParticipant;
 
-  await deleteMeeting(userId, meetingId);
+  await deleteMeetingParticipant(userId, meetingId);
 
   const ws = getWSConnection();
   ws.close();
@@ -194,11 +194,7 @@ export async function handleEndMeeting(payload: null) {
 
   setIsEnded(true);
 
-  await saveEndMeeting(
-    currentParticipant.id,
-    currentParticipant.isHost,
-    currentParticipant.meetingId,
-  );
+  await saveEndMeeting(currentParticipant.id, currentParticipant.meetingId);
 
   resetMeeting();
   resetMeetingMedia();

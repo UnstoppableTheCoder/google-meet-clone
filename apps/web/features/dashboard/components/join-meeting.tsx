@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 import { authClient } from "@/lib/auth-client";
-import { createMeeting, getMeeting } from "../actions/meeting";
+import { createMeeting, joinMeeting } from "../actions/meeting";
 
 const MEETING_ID_RE = /^[A-Za-z0-9_-]{4,}$/;
 
@@ -53,46 +53,52 @@ export default function JoinMeeting() {
 
   const router = useRouter();
   const { data: session } = authClient.useSession();
+
   const user = session?.user;
 
-  const trimmed = joinInput.trim();
-  const isUrl = /^https?:\/\//i.test(trimmed);
-  const isBusy = creating || joining;
-  const canJoin = trimmed.length > 0 && !isBusy;
+  const trimmedInput = joinInput.trim();
 
-  const ensureAuthed = (): string | null => {
-    if (!user?.id) {
+  const isUrl = /^https?:\/\//i.test(trimmedInput);
+  const isBusy = creating || joining;
+  const canJoin = trimmedInput.length > 0 && !isBusy;
+
+  const ensureAuthenticated = (): string | null => {
+    const userId = user?.id;
+
+    if (!userId) {
       toast.error("Please sign in to continue");
       router.push("/sign-in");
       return null;
     }
-    return user.id;
+
+    return userId;
   };
 
   const handleCreateMeeting = async () => {
     if (isBusy) return;
-    const userId = ensureAuthed();
+
+    const userId = ensureAuthenticated();
     if (!userId) return;
 
     setCreating(true);
+
     try {
-      const meeting = await createMeeting({
-        userId,
-        meetingTitle: "Meet",
-        isHost: true,
+      const result = await createMeeting({
+        meetingId: uuidv4(),
+        title: "Meet",
+        hostId: userId,
         startTime: new Date(),
-        endTime: null,
       });
 
-      if (!meeting) {
-        toast.error("Could not create meeting, please try again");
+      if (!result.success || !result.meeting) {
+        toast.error(result.message || "Could not create meeting");
         return;
       }
 
-      router.push(`/meeting/${meeting.meetingId}`);
-    } catch (err) {
-      console.error("Error creating the meeting:", err);
-      toast.error("Error creating the meeting");
+      router.push(`/meeting/${result.meeting.meetingId}`);
+    } catch (error) {
+      console.error("Create meeting error:", error);
+      toast.error("Could not create meeting, please try again");
     } finally {
       setCreating(false);
     }
@@ -101,48 +107,40 @@ export default function JoinMeeting() {
   const handleJoinMeeting = async () => {
     if (isBusy) return;
 
-    const meetingId = extractMeetingId(joinInput);
+    const meetingId = extractMeetingId(trimmedInput);
+
     if (!meetingId) {
       setError("Enter a valid meeting code or link");
       return;
     }
+
     setError(null);
 
-    const userId = ensureAuthed();
+    const userId = ensureAuthenticated();
     if (!userId) return;
 
     setJoining(true);
+
     try {
-      const meeting = await getMeeting(meetingId);
-      if (!meeting) {
-        setError("That meeting could not be found");
+      const result = await joinMeeting(userId, meetingId);
+
+      if (!result.success || !result.meeting) {
+        setError(result.message || "Could not join that meeting");
         return;
       }
 
-      const savedMeeting = await createMeeting({
-        userId,
-        meetingTitle: meeting.meetingTitle,
-        isHost: false,
-        startTime: new Date(),
-        endTime: null,
-      });
-
-      if (!savedMeeting) {
-        setError("Could not join that meeting, please try again");
-        return;
-      }
-
-      router.push(`/meeting/${savedMeeting.meetingId ?? meetingId}`);
-    } catch (err) {
-      console.error("Error joining the meeting:", err);
-      toast.error("Error joining the meeting");
+      router.push(`/meeting/${result.meeting.meetingId}`);
+    } catch (error) {
+      console.error("Join meeting error:", error);
+      setError("Could not join that meeting, please try again");
     } finally {
       setJoining(false);
     }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key !== "Enter" || isBusy) return;
+    if (e.key !== "Enter" || !canJoin) return;
+
     e.preventDefault();
     handleJoinMeeting();
   };

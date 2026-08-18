@@ -29,7 +29,7 @@ import { Button } from "@repo/ui/components/button";
 import { useMeeting } from "@/store/meeting";
 import { useMeetingMedia } from "@/store/meeting-media";
 import { cn } from "@repo/ui/lib/utils";
-import { getMeetingInfo } from "../../actions/video";
+import { getMeetingParticipantInfo } from "../../actions/video";
 
 /* -------- Time helpers -------- */
 function useClock() {
@@ -137,10 +137,11 @@ export default function MeetingHeader({
     const { meetingId, id: userId } = currentParticipant;
     let cancelled = false;
     (async () => {
-      const meetingInfo = await getMeetingInfo(meetingId, userId);
-      if (!meetingInfo.meeting) return;
+      const result = await getMeetingParticipantInfo(meetingId, userId);
 
-      if (!cancelled) setStartTime(meetingInfo.meeting.startTime);
+      if (!result.participant) return;
+
+      if (!cancelled) setStartTime(result.participant.joinedAt);
     })();
     return () => {
       cancelled = true;

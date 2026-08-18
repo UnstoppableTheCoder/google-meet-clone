@@ -9,46 +9,51 @@ import JoinMeeting from "@/features/welcome/components/join-meeting";
 import { Button } from "@repo/ui/components/button";
 import { authClient } from "@/lib/auth-client";
 import { createMeeting } from "../dashboard/actions/meeting";
+import { v4 as uuidv4 } from "uuid";
 
 export default function WelcomePage() {
   const router = useRouter();
   const { data: session } = authClient.useSession();
   const user = session?.user;
   const [creatingMeeting, setCreatingMeeting] = useState(false);
+  const isCreateDisabled = creatingMeeting || !user?.id;
 
   const handleCreateMeeting = async () => {
-    if (!user?.id) {
+    const userId = user?.id;
+
+    if (!userId) {
       toast.error("Please sign in to create a meeting");
       router.push("/sign-in");
       return;
     }
 
+    if (creatingMeeting) return;
+
     setCreatingMeeting(true);
 
     try {
-      const meeting = await createMeeting({
-        userId: user.id,
-        meetingTitle: "Meet",
-        isHost: false,
+      const result = await createMeeting({
+        meetingId: uuidv4(),
+        title: "Meet",
+        hostId: userId,
         startTime: new Date(),
-        endTime: null,
       });
 
-      if (!meeting) {
-        toast.error("Could not create meeting, please try again");
+      if (!result.success || !result.meeting) {
+        toast.error(
+          result.message || "Could not create meeting, please try again",
+        );
         return;
       }
 
-      router.push(`/meeting/${meeting.meetingId}`);
+      router.push(`/meeting/${result.meeting.meetingId}`);
     } catch (error) {
-      console.error("Error creating the meeting: ", error);
+      console.error("Error creating the meeting:", error);
       toast.error("Error creating the meeting");
     } finally {
       setCreatingMeeting(false);
     }
   };
-
-  const isCreateDisabled = creatingMeeting || !user?.id;
 
   return (
     <div className="relative min-h-screen bg-[#0b0d10] px-4 py-24">

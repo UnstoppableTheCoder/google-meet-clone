@@ -48,19 +48,26 @@ export const removeChatsAndFiles = async (
   }
 };
 
-export const getMeetingInfo = async (meetingId: string, userId: string) => {
+export const getMeetingParticipantInfo = async (
+  meetingId: string,
+  userId: string,
+) => {
   try {
-    const meeting = await prisma.meeting.findFirst({
+    const participant = await prisma.meetingParticipant.findUnique({
       where: {
-        meetingId,
-        userId,
+        meetingId_userId: {
+          meetingId,
+          userId,
+        },
       },
     });
+
+    console.log({ meetingId, userId });
 
     return {
       success: true,
       message: "Successfully fetched meeting info",
-      meeting,
+      participant,
     };
   } catch (error) {
     console.error("Failed to fetch meeting info:", error);
@@ -68,7 +75,7 @@ export const getMeetingInfo = async (meetingId: string, userId: string) => {
     return {
       success: false,
       message: "Failed to fetch meeting info",
-      meeting: null,
+      participant: null,
     };
   }
 };

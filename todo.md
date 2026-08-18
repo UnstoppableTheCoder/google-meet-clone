@@ -1,3 +1,5 @@
+# When creating the meeting - you are saving meeting.id instead of meetingID -> Fix this
+
 # Fix the join meeting -> generate uuid & save it while creating the meeting & joining
 
 # Don't save meetingId by default - because that needs to changed when you join
