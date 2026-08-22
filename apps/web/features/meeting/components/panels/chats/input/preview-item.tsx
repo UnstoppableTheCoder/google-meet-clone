@@ -1,4 +1,3 @@
-import { FileType } from "@repo/types";
 import { FileText, FileArchive, FileQuestion } from "lucide-react";
 import React from "react";
 
@@ -17,8 +16,8 @@ export default function PreviewItem({
   fileUrl,
 }: {
   fileName: string;
-  fileType: FileType;
-  fileUrl: string;
+  fileType: string;
+  fileUrl?: string;
 }) {
   switch (fileType) {
     case "image/png":

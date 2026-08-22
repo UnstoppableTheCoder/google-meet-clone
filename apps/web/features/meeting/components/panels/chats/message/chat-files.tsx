@@ -66,7 +66,7 @@ export default function ChatFiles({
   return (
     <div className="relative h-44 w-full rounded-xl overflow-hidden bg-black/30 border border-white/5">
       <div className="h-full w-full flex items-center justify-center">
-        <ChatFile fileName={current.fileName} fileType={current.fileType} />
+        <ChatFile fileName={current.fileName} mimeType={current.mimeType} />
       </div>
 
       {/* Download */}

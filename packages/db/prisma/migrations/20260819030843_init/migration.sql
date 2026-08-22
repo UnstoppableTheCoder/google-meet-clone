@@ -1,3 +1,6 @@
+-- CreateEnum
+CREATE TYPE "ChatMessageType" AS ENUM ('PUBLIC', 'PRIVATE');
+
 -- CreateTable
 CREATE TABLE "user" (
     "id" TEXT NOT NULL,
@@ -14,7 +17,6 @@ CREATE TABLE "user" (
 -- CreateTable
 CREATE TABLE "Meeting" (
     "id" TEXT NOT NULL,
-    "meetingId" TEXT NOT NULL,
     "title" TEXT NOT NULL,
     "hostId" TEXT NOT NULL,
     "startTime" TIMESTAMP(3),
@@ -39,8 +41,9 @@ CREATE TABLE "MeetingParticipant" (
 -- CreateTable
 CREATE TABLE "ChatMessage" (
     "id" TEXT NOT NULL,
+    "type" "ChatMessageType" NOT NULL,
     "senderId" TEXT NOT NULL,
-    "sendTo" TEXT NOT NULL,
+    "recipientId" TEXT,
     "meetingId" TEXT NOT NULL,
     "chatMessage" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -53,9 +56,10 @@ CREATE TABLE "ChatMessage" (
 CREATE TABLE "ChatFile" (
     "id" TEXT NOT NULL,
     "messageId" TEXT NOT NULL,
+    "key" TEXT NOT NULL,
     "fileName" TEXT NOT NULL,
-    "fileType" TEXT NOT NULL,
-    "fileUrl" TEXT NOT NULL,
+    "mimeType" TEXT NOT NULL,
+    "size" INTEGER NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "ChatFile_pkey" PRIMARY KEY ("id")
@@ -110,7 +114,7 @@ CREATE TABLE "verification" (
 CREATE UNIQUE INDEX "user_email_key" ON "user"("email");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "Meeting_meetingId_key" ON "Meeting"("meetingId");
+CREATE INDEX "Meeting_hostId_idx" ON "Meeting"("hostId");
 
 -- CreateIndex
 CREATE INDEX "MeetingParticipant_meetingId_idx" ON "MeetingParticipant"("meetingId");
@@ -122,10 +126,13 @@ CREATE INDEX "MeetingParticipant_userId_idx" ON "MeetingParticipant"("userId");
 CREATE UNIQUE INDEX "MeetingParticipant_meetingId_userId_key" ON "MeetingParticipant"("meetingId", "userId");
 
 -- CreateIndex
+CREATE INDEX "ChatMessage_meetingId_createdAt_idx" ON "ChatMessage"("meetingId", "createdAt");
+
+-- CreateIndex
 CREATE INDEX "ChatMessage_senderId_idx" ON "ChatMessage"("senderId");
 
 -- CreateIndex
-CREATE INDEX "ChatMessage_meetingId_idx" ON "ChatMessage"("meetingId");
+CREATE INDEX "ChatMessage_recipientId_idx" ON "ChatMessage"("recipientId");
 
 -- CreateIndex
 CREATE INDEX "ChatFile_messageId_idx" ON "ChatFile"("messageId");
@@ -143,6 +150,9 @@ CREATE INDEX "account_userId_idx" ON "account"("userId");
 CREATE INDEX "verification_identifier_idx" ON "verification"("identifier");
 
 -- AddForeignKey
+ALTER TABLE "Meeting" ADD CONSTRAINT "Meeting_hostId_fkey" FOREIGN KEY ("hostId") REFERENCES "user"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "MeetingParticipant" ADD CONSTRAINT "MeetingParticipant_meetingId_fkey" FOREIGN KEY ("meetingId") REFERENCES "Meeting"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -150,6 +160,12 @@ ALTER TABLE "MeetingParticipant" ADD CONSTRAINT "MeetingParticipant_userId_fkey"
 
 -- AddForeignKey
 ALTER TABLE "ChatMessage" ADD CONSTRAINT "ChatMessage_senderId_fkey" FOREIGN KEY ("senderId") REFERENCES "user"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ChatMessage" ADD CONSTRAINT "ChatMessage_recipientId_fkey" FOREIGN KEY ("recipientId") REFERENCES "user"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ChatMessage" ADD CONSTRAINT "ChatMessage_meetingId_fkey" FOREIGN KEY ("meetingId") REFERENCES "Meeting"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "ChatFile" ADD CONSTRAINT "ChatFile_messageId_fkey" FOREIGN KEY ("messageId") REFERENCES "ChatMessage"("id") ON DELETE CASCADE ON UPDATE CASCADE;

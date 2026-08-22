@@ -20,13 +20,16 @@ export interface EmojiReactionPayload {
 }
 
 export interface ChatPayload {
-  id: string;
+  id: string | null; // DB ID
+  clientMessageId: string; // FE-generated
   senderId: string;
-  sendTo: string;
   meetingId: string;
   chatMessage: string;
+  recipientId: string | null;
+  type: "PUBLIC" | "PRIVATE";
   files: File[];
-  createdAt?: Date;
+  status: "sending" | "sent" | "failed";
+  createdAt: string;
 }
 
 export interface LeaveMeetingPayload {

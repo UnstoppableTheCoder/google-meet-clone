@@ -1,3 +1,5 @@
+"use client";
+
 import React, {
   ChangeEvent,
   Dispatch,
@@ -6,43 +8,59 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { Loader, Paperclip, Send, ChevronDown } from "lucide-react";
-import { v4 as uuidv4 } from "uuid";
+import { ChevronDown, Loader, Paperclip, Send } from "lucide-react";
 
 import { getWSConnection } from "@/lib/socket-manager";
 import { useChat } from "@/store/chat";
 import { useMeeting } from "@/store/meeting";
 import { capitalizeName } from "@/utils/capitalize";
+
 import { labels, types } from "@repo/constants";
-import { File } from "@repo/types";
+import { ChatPayload, File } from "@repo/types";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
+
 import { saveChatToDB } from "@/features/meeting/actions/chat";
+
+type Recipient = {
+  id: string | null;
+  name: string;
+};
+
+type ChatInputContainerProps = {
+  files: File[];
+  setFiles: Dispatch<SetStateAction<File[]>>;
+};
 
 export default function ChatInputContainer({
   files,
   setFiles,
-}: {
-  files: File[];
-  setFiles: Dispatch<SetStateAction<File[]>>;
-}) {
+}: ChatInputContainerProps) {
   const [chatMessage, setChatMessage] = useState("");
-  const [sendTo, setSendTo] = useState("everyone");
   const [uploading, setUploading] = useState(false);
 
-  const currentParticipant = useMeeting((s) => s.currentParticipant);
-  const otherParticipants = useMeeting((s) => s.otherParticipants);
-  const setChat = useChat((s) => s.setChat);
+  const [recipient, setRecipient] = useState<Recipient>({
+    id: null,
+    name: "everyone",
+  });
 
+  const currentParticipant = useMeeting((state) => state.currentParticipant);
+  const otherParticipants = useMeeting((state) => state.otherParticipants);
+
+  const setChat = useChat((state) => state.setChat);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileInputChange = async (e: ChangeEvent<HTMLInputElement>) => {
-    const selected = e.target.files;
-    if (!selected || selected.length === 0) return;
+    const selectedFiles = e.target.files;
+
+    if (!selectedFiles || selectedFiles.length === 0) {
+      return;
+    }
 
     setUploading(true);
+
     try {
-      for (const file of Array.from(selected)) {
+      for (const file of Array.from(selectedFiles)) {
         const formData = new FormData();
         formData.append("file", file);
 
@@ -50,88 +68,176 @@ export default function ChatInputContainer({
           method: "POST",
           body: formData,
         });
-        const { uploadUrl, fileName, fileType } = await response.json();
 
-        fetch(uploadUrl, { method: "PUT", body: file });
+        if (!response.ok) {
+          throw new Error("Failed to generate upload URL");
+        }
+
+        const { uploadUrl, fileName, key, mimeType, size } =
+          await response.json();
+
+        // Actually wait for the S3 upload to finish.
+        const uploadResponse = await fetch(uploadUrl, {
+          method: "PUT",
+          body: file,
+          headers: {
+            "Content-Type": file.type,
+          },
+        });
+
+        if (!uploadResponse.ok) {
+          throw new Error(`Failed to upload ${file.name}`);
+        }
 
         const fileUrl = URL.createObjectURL(file);
-        setFiles((prev) => [...prev, { fileName, fileType, fileUrl }]);
+
+        setFiles((prev) => [
+          ...prev,
+          {
+            fileName,
+            key,
+            mimeType,
+            size,
+            fileUrl,
+          },
+        ]);
       }
     } catch (error) {
-      console.log("Error generating upload url: ", error);
+      console.error("Error uploading file:", error);
     } finally {
       setUploading(false);
-      if (fileInputRef.current) fileInputRef.current.value = "";
+
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
     }
   };
 
   const handleSend = async () => {
-    if (!currentParticipant || uploading) return;
-    if (!chatMessage.trim() && files.length === 0) return;
+    if (!currentParticipant || uploading) {
+      return;
+    }
 
-    const chatPayload = {
-      id: uuidv4(),
+    if (!chatMessage.trim() && files.length === 0) {
+      return;
+    }
+
+    const isPrivate = recipient.id !== null;
+
+    const chatPayload: ChatPayload = {
       senderId: currentParticipant.id,
-      sendTo,
+      recipientId: recipient.id,
       meetingId: currentParticipant.meetingId,
-      chatMessage,
+      chatMessage: chatMessage.trim(),
       files,
+      type: isPrivate ? "PRIVATE" : "PUBLIC",
     };
 
-    setChat(chatPayload);
+    try {
+      // Update local chat immediately.
+      setChat(chatPayload);
 
-    getWSConnection().send(
-      JSON.stringify({
-        label: labels.NORMAL_PROCESS,
-        data: { type: types.SEND_MESSAGE, payload: chatPayload },
-      }),
-    );
+      // Send through WebSocket.
+      getWSConnection().send(
+        JSON.stringify({
+          label: labels.NORMAL_PROCESS,
+          data: {
+            type: types.SEND_MESSAGE,
+            payload: chatPayload,
+          },
+        }),
+      );
 
-    await saveChatToDB(chatPayload);
+      // Persist in database.
+      const result = await saveChatToDB(chatPayload);
 
-    setChatMessage("");
-    setFiles([]);
-    setSendTo("everyone");
+      if (!result.success) {
+        console.error("Failed to save chat:", result.message);
+        return;
+      }
+
+      // Clear input only after successful DB save.
+      setChatMessage("");
+      setFiles([]);
+
+      setRecipient({
+        id: null,
+        name: "everyone",
+      });
+    } catch (error) {
+      console.error("Failed to send chat:", error);
+    }
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      handleSend();
+      void handleSend();
     }
   };
 
+  const handleRecipientChange = (e: ChangeEvent<HTMLSelectElement>) => {
+    const value = e.target.value;
+
+    if (value === "everyone") {
+      setRecipient({
+        id: null,
+        name: "everyone",
+      });
+
+      return;
+    }
+
+    const participant = otherParticipants.find((p) => p.id === value);
+
+    if (!participant) {
+      return;
+    }
+
+    setRecipient({
+      id: participant.id,
+      name: participant.username,
+    });
+  };
+
   return (
-    <div className="w-full flex flex-col gap-2 p-3">
+    <div className="flex w-full flex-col gap-2 p-3">
       {/* Send-to selector */}
       <div className="relative">
         <select
-          value={sendTo}
-          onChange={(e) => setSendTo(e.target.value)}
+          value={recipient.id ?? "everyone"}
+          onChange={handleRecipientChange}
+          className="w-full cursor-pointer appearance-none rounded-full border border-white/10 bg-white/5 py-1.5 pl-3 pr-8 text-xs text-white outline-none transition-colors hover:bg-white/10 focus:ring-2 focus:ring-blue-500/40"
           style={{ colorScheme: "dark" }}
-          className="w-full appearance-none bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs rounded-full pl-3 pr-8 py-1.5 outline-none focus:ring-2 focus:ring-blue-500/40 cursor-pointer"
         >
           <option value="everyone" className="bg-[#1a1d23] text-white">
             Send to Everyone
           </option>
-          {otherParticipants.map((p) => (
-            <option key={p.id} value={p.id} className="bg-[#1a1d23] text-white">
-              Send to {capitalizeName(p.username)}
+
+          {otherParticipants.map((participant) => (
+            <option
+              key={participant.id}
+              value={participant.id}
+              className="bg-[#1a1d23] text-white"
+            >
+              Send to {capitalizeName(participant.username)}
             </option>
           ))}
         </select>
-        <ChevronDown className="w-3.5 h-3.5 text-white/50 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+
+        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/50" />
       </div>
 
       {/* Input row */}
       <div className="flex items-center gap-2">
         <label
           htmlFor="chat-file-input"
-          className="h-10 w-10 shrink-0 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-white/80 flex items-center justify-center cursor-pointer transition-colors"
+          className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/80 transition-colors hover:bg-white/10"
           aria-label="Attach file"
         >
           <Paperclip size={16} />
         </label>
+
         <input
           ref={fileInputRef}
           id="chat-file-input"
@@ -146,20 +252,20 @@ export default function ChatInputContainer({
           value={chatMessage}
           onChange={(e) => setChatMessage(e.target.value)}
           onKeyDown={handleKeyDown}
-          className="flex-1 h-10 rounded-full bg-white/5 border-white/10 text-white placeholder:text-white/40 focus-visible:ring-blue-500/40"
+          className="h-10 flex-1 rounded-full border-white/10 bg-white/5 text-white placeholder:text-white/40 focus-visible:ring-blue-500/40"
         />
 
         <Button
           size="icon"
-          onClick={handleSend}
+          onClick={() => void handleSend()}
           disabled={uploading || (!chatMessage.trim() && files.length === 0)}
-          className="h-10 w-10 shrink-0 rounded-full bg-blue-500 hover:bg-blue-500/90 text-white disabled:opacity-40"
+          className="h-10 w-10 shrink-0 rounded-full bg-blue-500 text-white hover:bg-blue-500/90 disabled:opacity-40"
           aria-label="Send"
         >
           {uploading ? (
-            <Loader className="w-4 h-4 animate-spin" />
+            <Loader className="h-4 w-4 animate-spin" />
           ) : (
-            <Send className="w-4 h-4" />
+            <Send className="h-4 w-4" />
           )}
         </Button>
       </div>

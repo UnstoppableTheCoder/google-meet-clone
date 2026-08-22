@@ -8,8 +8,8 @@ import { toast } from "sonner";
 import JoinMeeting from "@/features/welcome/components/join-meeting";
 import { Button } from "@repo/ui/components/button";
 import { authClient } from "@/lib/auth-client";
-import { createMeeting } from "../dashboard/actions/meeting";
 import { v4 as uuidv4 } from "uuid";
+import { createMeeting } from "../meeting/actions/meeting";
 
 export default function WelcomePage() {
   const router = useRouter();
@@ -33,7 +33,6 @@ export default function WelcomePage() {
 
     try {
       const result = await createMeeting({
-        meetingId: uuidv4(),
         title: "Meet",
         hostId: userId,
         startTime: new Date(),
@@ -46,7 +45,7 @@ export default function WelcomePage() {
         return;
       }
 
-      router.push(`/meeting/${result.meeting.meetingId}`);
+      router.push(`/meeting/${result.meeting.id}`);
     } catch (error) {
       console.error("Error creating the meeting:", error);
       toast.error("Error creating the meeting");

@@ -1,8 +1,8 @@
 import * as React from "react";
 import { X } from "lucide-react";
-import { File } from "@repo/types";
 import PreviewItem from "./preview-item";
 import { cn } from "@repo/ui/lib/utils";
+import { File } from "@repo/types";
 
 export function PreviewCarousel({
   files,
@@ -119,7 +119,7 @@ export function PreviewCarousel({
       <div className="h-40 w-full rounded-lg overflow-hidden bg-black/30 flex items-center justify-center">
         <PreviewItem
           fileName={selected.fileName}
-          fileType={selected.fileType}
+          fileType={selected.mimeType}
           fileUrl={selected.fileUrl}
         />
       </div>
@@ -150,7 +150,7 @@ export function PreviewCarousel({
                 : "border-white/10 bg-white/5 text-white/60 hover:bg-white/10",
             )}
           >
-            {file.fileType.split("/")[1]?.slice(0, 4)}
+            {file.mimeType.split("/")[1]?.slice(0, 4)}
           </button>
         ))}
       </div>

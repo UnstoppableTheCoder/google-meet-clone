@@ -10,8 +10,9 @@ import { getWSConnection } from "@/lib/socket-manager";
 import { redirect } from "next/navigation";
 import { createPeerConnection } from "@/lib/peer-manager";
 import { useChat } from "@/store/chat";
-import { deleteMeetingParticipant, saveEndMeeting } from "@/actions/meetings";
 import { useMeetingMedia } from "@/store/meeting-media";
+import { deleteMeetingParticipant } from "@/features/meeting/actions/meeting-participant";
+import { saveEndMeeting } from "@/features/meeting/actions/meeting";
 
 const reactionTimers = new Map();
 

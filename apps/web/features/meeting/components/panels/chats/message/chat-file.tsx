@@ -1,4 +1,4 @@
-import { FileType } from "@repo/types";
+import { MimeType } from "@repo/types";
 import { FileText, FileArchive, FileQuestion } from "lucide-react";
 import React from "react";
 
@@ -13,14 +13,14 @@ function Placeholder({ label, icon: Icon }: { label: string; icon: any }) {
 
 export default function ChatFile({
   fileName,
-  fileType,
+  mimeType,
 }: {
   fileName: string;
-  fileType: FileType;
+  mimeType: MimeType;
 }) {
   const url = `${process.env.NEXT_PUBLIC_UPLOADS_BASE_URL}/${fileName}`;
 
-  switch (fileType) {
+  switch (mimeType) {
     case "image/png":
     case "image/jpeg":
     case "image/svg+xml":

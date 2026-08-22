@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 import { authClient } from "@/lib/auth-client";
-import { createMeeting, joinMeeting } from "../actions/meeting";
+import { createMeeting, joinMeeting } from "@/features/meeting/actions/meeting";
 
 const MEETING_ID_RE = /^[A-Za-z0-9_-]{4,}$/;
 
@@ -84,7 +84,6 @@ export default function JoinMeeting() {
 
     try {
       const result = await createMeeting({
-        meetingId: uuidv4(),
         title: "Meet",
         hostId: userId,
         startTime: new Date(),
@@ -95,7 +94,7 @@ export default function JoinMeeting() {
         return;
       }
 
-      router.push(`/meeting/${result.meeting.meetingId}`);
+      router.push(`/meeting/${result.meeting.id}`);
     } catch (error) {
       console.error("Create meeting error:", error);
       toast.error("Could not create meeting, please try again");
@@ -129,7 +128,7 @@ export default function JoinMeeting() {
         return;
       }
 
-      router.push(`/meeting/${result.meeting.meetingId}`);
+      router.push(`/meeting/${result.meeting.id}`);
     } catch (error) {
       console.error("Join meeting error:", error);
       setError("Could not join that meeting, please try again");

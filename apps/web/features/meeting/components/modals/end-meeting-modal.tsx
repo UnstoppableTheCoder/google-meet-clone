@@ -14,8 +14,8 @@ import {
   DialogTitle,
 } from "@repo/ui/components/dialog";
 import { Button } from "@repo/ui/components/button";
-import { removeChatsAndFiles } from "../../actions/video";
-import { saveEndMeeting } from "@/actions/meetings";
+import { saveEndMeeting } from "../../actions/meeting";
+import { removeChatsAndFiles } from "../../actions/chat";
 
 type Props = {
   open: boolean;
@@ -92,7 +92,7 @@ export default function EndMeetingModal({ open, onOpenChange }: Props) {
 
     router.push("/dashboard");
 
-    await removeChatsAndFiles(currentParticipant.meetingId, fileNames);
+    await removeChatsAndFiles(currentParticipant.meetingId);
     await saveEndMeeting(currentParticipant.id, currentParticipant.meetingId);
 
     resetMeeting();

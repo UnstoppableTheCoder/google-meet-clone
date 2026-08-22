@@ -19,7 +19,7 @@ export default function ChatPanel() {
 
   useEffect(() => {
     if (!currentParticipant?.meetingId) return;
-    getChats(currentParticipant.meetingId, currentParticipant.id)
+    getChats(currentParticipant.meetingId)
       .then((res) => {
         if (res.success) setChats(res.chats);
       })
@@ -95,7 +95,7 @@ export default function ChatPanel() {
         ) : (
           <div className="flex flex-col gap-4">
             {chats.map((chat, index) => (
-              <ChatMessage key={chat.id ?? index} chat={chat} />
+              <ChatMessage key={index} chat={chat} />
             ))}
           </div>
         )}

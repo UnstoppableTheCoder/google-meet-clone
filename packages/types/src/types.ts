@@ -19,7 +19,7 @@ export interface Participant {
   };
 }
 
-export type FileType =
+export type MimeType =
   | "application/pdf"
   | "image/png"
   | "image/jpeg"
@@ -29,8 +29,10 @@ export type FileType =
   | "application/zip";
 
 export type File = {
+  messagedId?: string;
+  key: string;
   fileName: string;
-  // fileType: FileType;
-  fileType: string;
-  fileUrl: string; // Todo: Change it to fileBlobUrl
+  mimeType: MimeType | string;
+  size: number;
+  fileUrl?: string;
 };

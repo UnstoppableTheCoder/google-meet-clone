@@ -15,5 +15,11 @@ export async function POST(request: Request) {
   });
 
   const uploadUrl = await getSignedUrl(s3, command, { expiresIn: 60 });
-  return Response.json({ uploadUrl, fileName, fileType: file.type });
+  return Response.json({
+    uploadUrl,
+    fileName,
+    mimeType: file.type,
+    key: `uploads/${fileName}`,
+    size: file.size,
+  });
 }

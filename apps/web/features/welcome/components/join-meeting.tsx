@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Keyboard, ArrowRight, Link2, Loader2 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
-import { joinMeeting } from "@/features/dashboard/actions/meeting";
+import { joinMeeting } from "@/features/meeting/actions/meeting";
 
 /**
  * Extracts the meeting ID from either:
@@ -101,7 +101,7 @@ export default function JoinMeeting() {
         return;
       }
 
-      router.push(`/meeting/${result.meeting.meetingId}`);
+      router.push(`/meeting/${result.meeting.id}`);
     } catch (error) {
       console.error("Error joining the meeting:", error);
       setError("Error joining the meeting");

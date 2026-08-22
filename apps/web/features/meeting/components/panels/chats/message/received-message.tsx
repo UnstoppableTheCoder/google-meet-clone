@@ -15,7 +15,7 @@ export default function ReceivedMessage({ chat }: { chat: ChatPayload }) {
   );
   if (!sender) return null;
 
-  const time = chat.createdAt
+  const time = chat.
     ? new Date(chat.createdAt).toLocaleTimeString([], {
         hour: "2-digit",
         minute: "2-digit",
