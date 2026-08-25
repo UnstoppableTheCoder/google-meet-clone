@@ -21,7 +21,8 @@ export default function ChatPanel() {
     if (!currentParticipant?.meetingId) return;
     getChats(currentParticipant.meetingId)
       .then((res) => {
-        if (res.success) setChats(res.chats);
+        if (res.success)
+          setChats(res.chats.map((chat) => ({ ...chat, status: "sent" })));
       })
       .catch((e) => console.log("Error: ", e));
   }, [currentParticipant, setChats]);

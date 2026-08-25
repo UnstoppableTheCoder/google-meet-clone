@@ -1,16 +1,12 @@
 import { useMeeting } from "@/store/meeting";
 
-export function getUsername(sendTo: string) {
+export function getUsername(recipientId: string) {
   const otherParticipants = useMeeting.getState().otherParticipants;
   const currentParticipant = useMeeting.getState().currentParticipant;
   if (!currentParticipant) return;
 
   const allParticipants = [currentParticipant, ...otherParticipants];
 
-  if (sendTo === "everyone") {
-    return "everyone";
-  } else {
-    const participant = allParticipants.find((p) => p.id === sendTo);
-    return participant?.username;
-  }
+  const participant = allParticipants.find((p) => p.id === recipientId);
+  return participant?.username;
 }

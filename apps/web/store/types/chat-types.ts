@@ -1,11 +1,11 @@
-import { ChatPayload } from "@repo/types";
+import { ChatMessage } from "@repo/types";
 
 export interface State {
-  chats: ChatPayload[];
+  chats: ChatMessage[];
 }
 
 export interface Actions {
-  setChat: (chat: ChatPayload) => void;
-  setChats: (chats: ChatPayload[]) => void;
+  setChat: (chat: ChatMessage) => void;
+  setChats: (chats: ChatMessage[]) => void;
   resetChat: () => void;
 }

@@ -16,11 +16,13 @@ import { useMeeting } from "@/store/meeting";
 import { capitalizeName } from "@/utils/capitalize";
 
 import { labels, types } from "@repo/constants";
-import { ChatPayload, File } from "@repo/types";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
-
+import { v4 as uuidv4 } from "uuid";
 import { saveChatToDB } from "@/features/meeting/actions/chat";
+import { FileType } from "./chat-input";
+import { ChatMessage } from "@repo/types";
+import { file } from "better-auth";
 
 type Recipient = {
   id: string | null;
@@ -28,8 +30,8 @@ type Recipient = {
 };
 
 type ChatInputContainerProps = {
-  files: File[];
-  setFiles: Dispatch<SetStateAction<File[]>>;
+  files: FileType[];
+  setFiles: Dispatch<SetStateAction<FileType[]>>;
 };
 
 export default function ChatInputContainer({
@@ -124,13 +126,24 @@ export default function ChatInputContainer({
 
     const isPrivate = recipient.id !== null;
 
-    const chatPayload: ChatPayload = {
+    const clientMessageId = uuidv4();
+
+    const chatPayload: ChatMessage = {
+      id: clientMessageId,
+      clientMessageId: clientMessageId,
       senderId: currentParticipant.id,
       recipientId: recipient.id,
       meetingId: currentParticipant.meetingId,
-      chatMessage: chatMessage.trim(),
-      files,
+      message: chatMessage.trim(),
+      files: files.map((file) => ({
+        ...file,
+        id: uuidv4(),
+        messageId: clientMessageId,
+      })),
       type: isPrivate ? "PRIVATE" : "PUBLIC",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      status: "sending",
     };
 
     try {
@@ -149,7 +162,18 @@ export default function ChatInputContainer({
       );
 
       // Persist in database.
-      const result = await saveChatToDB(chatPayload);
+      const result = await saveChatToDB({
+        clientMessageId: chatPayload.clientMessageId,
+        meetingId: chatPayload.meetingId,
+        message: chatPayload.message,
+        recipientId: chatPayload.recipientId,
+        senderId: chatPayload.senderId,
+        type: chatPayload.type,
+        files: files.map((file) => {
+          const { fileUrl, ...fileData } = file;
+          return fileData;
+        }),
+      });
 
       if (!result.success) {
         console.error("Failed to save chat:", result.message);

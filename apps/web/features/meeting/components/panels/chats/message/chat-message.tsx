@@ -2,10 +2,10 @@ import React from "react";
 import { useMeeting } from "@/store/meeting";
 import ReceivedMessage from "./received-message";
 import SentMessage from "./sent-message";
-import { ChatPayload } from "@repo/types";
 import { cn } from "@repo/ui/lib/utils";
+import { ChatMessage as ChatMessageType } from "@repo/types";
 
-export default function ChatMessage({ chat }: { chat: ChatPayload }) {
+export default function ChatMessage({ chat }: { chat: ChatMessageType }) {
   const currentParticipant = useMeeting((state) => state.currentParticipant);
   if (!currentParticipant) return null;
 

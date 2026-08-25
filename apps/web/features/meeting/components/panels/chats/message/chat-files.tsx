@@ -1,20 +1,22 @@
 import React, { useEffect, useState } from "react";
 import { Download, ChevronLeft, ChevronRight } from "lucide-react";
-import ChatFile from "./chat-file";
 import { cn } from "@repo/ui/lib/utils";
-import { ChatPayload, File as ChatFileType } from "@repo/types";
+import { ChatFile as ChatFileType, ChatMessage, MimeType } from "@repo/types";
+import ChatFile from "./chat-file";
 
-type LoadedFile = ChatFileType & { url: string };
+type FileType = ChatFileType & {
+  downloadableUrl: string;
+};
 
 export default function ChatFiles({
   chat,
   isSender,
 }: {
-  chat: ChatPayload;
+  chat: ChatMessage;
   isSender: boolean;
 }) {
   const [loading, setLoading] = useState(true);
-  const [chatFiles, setChatFiles] = useState<LoadedFile[]>([]);
+  const [chatFiles, setChatFiles] = useState<FileType[]>([]);
   const [active, setActive] = useState(0);
 
   useEffect(() => {
@@ -31,7 +33,7 @@ export default function ChatFiles({
           const blob = await response.blob();
           const url = URL.createObjectURL(blob);
           urls.push(url);
-          return { ...file, url };
+          return { ...file, downloadableUrl: url };
         }),
       );
 
@@ -66,12 +68,15 @@ export default function ChatFiles({
   return (
     <div className="relative h-44 w-full rounded-xl overflow-hidden bg-black/30 border border-white/5">
       <div className="h-full w-full flex items-center justify-center">
-        <ChatFile fileName={current.fileName} mimeType={current.mimeType} />
+        <ChatFile
+          fileName={current.fileName}
+          mimeType={current.mimeType as MimeType}
+        />
       </div>
 
       {/* Download */}
       <a
-        href={current.url}
+        href={current.downloadableUrl}
         download
         className={cn(
           "absolute top-2 h-7 w-7 rounded-full bg-black/60 backdrop-blur-md text-white flex items-center justify-center hover:bg-black/80 transition-colors",

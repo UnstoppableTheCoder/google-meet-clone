@@ -2,13 +2,31 @@
 
 import { DeleteObjectsCommand } from "@aws-sdk/client-s3";
 import { prisma } from "@repo/db";
-import { ChatPayload } from "@repo/types";
 
 import { s3 } from "@/lib/s3";
 import { auth } from "@repo/auth";
+import { ChatMessageType, MimeType } from "@repo/types";
+import { headers } from "next/headers";
+
+export interface ChatFilePayload {
+  key: string;
+  fileName: string;
+  mimeType: MimeType | string;
+  size: number;
+}
+
+export interface ChatMessagePayload {
+  clientMessageId: string;
+  type: ChatMessageType;
+  senderId: string;
+  recipientId: string | null;
+  meetingId: string;
+  message: string;
+  files: ChatFilePayload[];
+}
 
 async function getAuthenticatedUser() {
-  const session = await auth.api.getSession();
+  const session = await auth.api.getSession({ headers: await headers() });
 
   if (!session?.user?.id) {
     return null;
@@ -17,7 +35,7 @@ async function getAuthenticatedUser() {
   return session.user;
 }
 
-export async function saveChatToDB(chatPayload: ChatPayload) {
+export async function saveChatToDB(chatPayload: ChatMessagePayload) {
   try {
     const user = await getAuthenticatedUser();
 
@@ -53,7 +71,7 @@ export async function saveChatToDB(chatPayload: ChatPayload) {
 
     const { files, ...messageData } = chatPayload;
 
-    await prisma.chatMessage.create({
+    const message = await prisma.chatMessage.create({
       data: {
         ...messageData,
 
@@ -66,6 +84,10 @@ export async function saveChatToDB(chatPayload: ChatPayload) {
     return {
       success: true,
       message: "Saved chat to DB successfully",
+      data: {
+        messageId: message.id,
+        clientMessageId: chatPayload.clientMessageId,
+      },
     };
   } catch (error) {
     console.error("Failed to save chat to DB:", error);

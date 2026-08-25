@@ -1,10 +1,12 @@
 import React, { useState } from "react";
-import { File } from "@repo/types";
 import { PreviewCarousel } from "./preview-carousel";
 import ChatInputContainer from "./chat-input-container";
+import { ChatFile } from "@repo/types";
+
+export type FileType = Omit<ChatFile, "id" | "messageId">;
 
 export default function ChatInput() {
-  const [files, setFiles] = useState<File[]>([]);
+  const [files, setFiles] = useState<FileType[]>([]);
 
   return (
     <div className="w-full">

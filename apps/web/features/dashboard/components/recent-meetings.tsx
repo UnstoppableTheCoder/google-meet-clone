@@ -3,17 +3,18 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Video, Inbox } from "lucide-react";
-import { getRecentMeetings } from "../actions/meeting";
 import { authClient } from "@/lib/auth-client";
+import { getRecentMeetings } from "@/features/meeting/actions/meeting";
 
-interface RecentMeeting {
+type meetingsHistory = {
   id: string;
-  userId: string;
-  meetingId: string;
-  meetingTitle: string;
+  title: string;
+  hostId: string;
   startTime: Date | null;
   endTime: Date | null;
-}
+  createdAt: Date;
+  updatedAt: Date;
+}[];
 
 const INITIAL_COUNT = 8;
 
@@ -22,7 +23,7 @@ interface RecentMeetingsProps {
 }
 
 export default function RecentMeetings({ showAll }: RecentMeetingsProps) {
-  const [recentMeetings, setRecentMeetings] = useState<RecentMeeting[]>([]);
+  const [recentMeetings, setRecentMeetings] = useState<meetingsHistory>([]);
   const [loading, setLoading] = useState(true);
 
   const { data: session } = authClient.useSession();
@@ -92,7 +93,7 @@ export default function RecentMeetings({ showAll }: RecentMeetingsProps) {
           >
             {visibleMeetings.map((meeting, index) => (
               <motion.div
-                key={meeting.id ?? meeting.meetingId}
+                key={meeting.id}
                 initial={{ x: 40, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
                 transition={{
@@ -102,7 +103,7 @@ export default function RecentMeetings({ showAll }: RecentMeetingsProps) {
                   delay: Math.min(index * 0.02, 0.16),
                 }}
                 className="group flex items-center gap-3 rounded-2xl border border-white/5 bg-white/[0.04] p-4 transition-colors hover:bg-white/10"
-                data-testid={`recent-meeting-${meeting.meetingId}`}
+                data-testid={`recent-meeting-${meeting.id}`}
               >
                 <div
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 ring-1 ring-white/10"
@@ -114,9 +115,9 @@ export default function RecentMeetings({ showAll }: RecentMeetingsProps) {
                 <div className="min-w-0 flex-1">
                   <h3
                     className="truncate text-sm font-medium text-white/90"
-                    title={meeting.meetingTitle}
+                    title={meeting.title}
                   >
-                    {meeting.meetingTitle}
+                    {meeting.title}
                   </h3>
                   <p className="mt-0.5 font-mono text-[11px] uppercase tracking-wider tabular-nums text-white/50">
                     {meeting.startTime &&

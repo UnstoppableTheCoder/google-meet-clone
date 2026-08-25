@@ -1,9 +1,9 @@
 import {
-  ChatPayload,
   HandRaisePayload,
   Participant,
   MediaOnPayload,
   EmojiReactionPayload,
+  ChatMessage,
 } from "@repo/types";
 import { useMeeting } from "../store/meeting";
 import { getWSConnection } from "@/lib/socket-manager";
@@ -136,16 +136,9 @@ export function handleInformOthersAboutLeftParticipant({
   setLeftParticipant(leftParticipant);
 }
 
-export function handleReceiveMessage({
-  id,
-  senderId,
-  sendTo,
-  meetingId,
-  chatMessage,
-  files,
-}: ChatPayload) {
+export function handleReceiveMessage(chat: ChatMessage) {
   const setChat = useChat.getState().setChat;
-  setChat({ id, senderId, sendTo, meetingId, chatMessage, files });
+  setChat(chat);
 }
 
 export function handleHandRaise(payload: HandRaisePayload) {

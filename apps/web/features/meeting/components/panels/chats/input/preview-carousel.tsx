@@ -2,16 +2,18 @@ import * as React from "react";
 import { X } from "lucide-react";
 import PreviewItem from "./preview-item";
 import { cn } from "@repo/ui/lib/utils";
-import { File } from "@repo/types";
+import { FileType } from "./chat-input";
 
 export function PreviewCarousel({
   files,
   onRemoveAll,
 }: {
-  files: File[];
+  files: FileType[];
   onRemoveAll?: () => void;
 }) {
-  const [selected, setSelected] = React.useState<File | undefined>(files[0]);
+  const [selected, setSelected] = React.useState<FileType | undefined>(
+    files[0],
+  );
   const stripRef = React.useRef<HTMLDivElement>(null);
 
   // Drag-scroll state (kept in refs to avoid re-renders on every move)

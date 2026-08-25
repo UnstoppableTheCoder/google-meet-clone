@@ -27,12 +27,3 @@ export type MimeType =
   | "video/mp4"
   | "video/webm"
   | "application/zip";
-
-export type File = {
-  messagedId?: string;
-  key: string;
-  fileName: string;
-  mimeType: MimeType | string;
-  size: number;
-  fileUrl?: string;
-};

@@ -1,14 +1,14 @@
 import React from "react";
 import Image from "next/image";
 import ChatFiles from "./chat-files";
-import { ChatPayload, Participant } from "@repo/types";
+import { ChatMessage, Participant } from "@repo/types";
 import { getUsername } from "@/utils/get-username";
 
 export default function SentMessage({
   chat,
   currentParticipant,
 }: {
-  chat: ChatPayload;
+  chat: ChatMessage;
   currentParticipant: Participant;
 }) {
   const time = chat.createdAt
@@ -19,7 +19,7 @@ export default function SentMessage({
     : "";
 
   const toLabel =
-    chat.sendTo === "everyone" ? "Everyone" : getUsername(chat.sendTo);
+    chat.recipientId === null ? "Everyone" : getUsername(chat.recipientId);
 
   return (
     <div className="flex items-end gap-2 flex-row-reverse">
@@ -39,9 +39,9 @@ export default function SentMessage({
           {time && <span className="opacity-70">· {time}</span>}
         </div>
 
-        {chat.chatMessage && (
+        {chat.message && (
           <div className="bg-blue-500/90 text-white text-sm leading-relaxed px-3 py-2 rounded-2xl rounded-br-md shadow-sm shadow-blue-500/20">
-            {chat.chatMessage}
+            {chat.message}
           </div>
         )}
 

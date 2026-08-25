@@ -2,11 +2,11 @@ import React from "react";
 import Image from "next/image";
 import ChatFiles from "./chat-files";
 import { useMeeting } from "@/store/meeting";
-import { ChatPayload } from "@repo/types";
 import { getUsername } from "@/utils/get-username";
+import { ChatMessage } from "@repo/types";
 // import { formatChatTime } from "@/utils/format-chat-time"; // optional helper – see note below
 
-export default function ReceivedMessage({ chat }: { chat: ChatPayload }) {
+export default function ReceivedMessage({ chat }: { chat: ChatMessage }) {
   const otherParticipants = useMeeting((s) => s.otherParticipants);
   const leftParticipants = useMeeting((s) => s.leftParticipants);
 
@@ -15,7 +15,7 @@ export default function ReceivedMessage({ chat }: { chat: ChatPayload }) {
   );
   if (!sender) return null;
 
-  const time = chat.
+  const time = chat.createdAt
     ? new Date(chat.createdAt).toLocaleTimeString([], {
         hour: "2-digit",
         minute: "2-digit",
@@ -23,7 +23,7 @@ export default function ReceivedMessage({ chat }: { chat: ChatPayload }) {
     : "";
 
   const toLabel =
-    chat.sendTo === "everyone" ? "Everyone" : getUsername(chat.sendTo);
+    chat.recipientId === null ? "Everyone" : getUsername(chat.recipientId);
 
   return (
     <div className="flex items-end gap-2">
@@ -47,9 +47,9 @@ export default function ReceivedMessage({ chat }: { chat: ChatPayload }) {
           {time && <span className="opacity-70">· {time}</span>}
         </div>
 
-        {chat.chatMessage && (
+        {chat.message && (
           <div className="bg-white/[0.06] text-white/90 text-sm leading-relaxed px-3 py-2 rounded-2xl rounded-bl-md border border-white/5">
-            {chat.chatMessage}
+            {chat.message}
           </div>
         )}
 

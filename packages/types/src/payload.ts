@@ -1,4 +1,4 @@
-import type { File, Participant } from "./types";
+import type { MimeType, Participant } from "./types";
 
 export interface HandRaisePayload {
   handRaise: boolean;
@@ -19,17 +19,30 @@ export interface EmojiReactionPayload {
   meetingId: string;
 }
 
-export interface ChatPayload {
-  id: string | null; // DB ID
-  clientMessageId: string; // FE-generated
+export type ChatMessageType = "PUBLIC" | "PRIVATE";
+
+export interface ChatFile {
+  id: string;
+  messageId: string;
+  key: string;
+  fileName: string;
+  mimeType: MimeType | string;
+  size: number;
+  fileUrl?: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  clientMessageId: string;
+  type: ChatMessageType;
   senderId: string;
-  meetingId: string;
-  chatMessage: string;
   recipientId: string | null;
-  type: "PUBLIC" | "PRIVATE";
-  files: File[];
+  meetingId: string;
+  message: string;
+  files: ChatFile[];
+  createdAt: Date;
+  updatedAt: Date;
   status: "sending" | "sent" | "failed";
-  createdAt: string;
 }
 
 export interface LeaveMeetingPayload {

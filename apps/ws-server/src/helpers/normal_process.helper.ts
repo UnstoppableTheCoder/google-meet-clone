@@ -1,10 +1,10 @@
 import type {
-  ChatPayload,
   HandRaisePayload,
   LeaveMeetingPayload,
   MediaOnPayload,
   EmojiReactionPayload,
   Participant,
+  ChatMessage,
 } from "@repo/types";
 import { connections, meetings } from "../store/state";
 import { labels, types } from "@repo/constants";
@@ -118,11 +118,13 @@ export function handleGrantJoiningPermission({
   }
 }
 
-export function handleSendMessage(payload: ChatPayload) {
-  const { meetingId, senderId, sendTo } = payload;
+export function handleSendMessage(payload: ChatMessage) {
+  const { meetingId, senderId, recipientId } = payload;
   const meeting = meetings[meetingId];
 
-  if (sendTo === "everyone") {
+  console.log(payload);
+
+  if (recipientId === null) {
     const otherParticipants = meeting?.participants.filter(
       (participant) => participant.id !== senderId,
     );
@@ -149,7 +151,7 @@ export function handleSendMessage(payload: ChatPayload) {
       },
     };
 
-    const ws = connections[sendTo];
+    const ws = connections[recipientId];
 
     ws?.send(JSON.stringify(message));
   }

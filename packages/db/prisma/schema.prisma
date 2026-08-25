@@ -67,7 +67,8 @@ model MeetingParticipant {
 }
 
 model ChatMessage {
-  id String @id @default(uuid())
+  id              String @id @default(uuid())
+  clientMessageId String @unique
 
   type ChatMessageType
 
@@ -80,8 +81,8 @@ model ChatMessage {
   meetingId String
   meeting   Meeting @relation(fields: [meetingId], references: [id])
 
-  chatMessage String
-  files       ChatFile[]
+  message String
+  files   ChatFile[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
