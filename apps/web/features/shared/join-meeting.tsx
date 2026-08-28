@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Dispatch, SetStateAction, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Keyboard, ArrowRight, Link2, Loader2 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
@@ -48,10 +48,15 @@ function extractMeetingId(input: string): string | null {
   return MEETING_ID_RE.test(cleaned) ? cleaned : null;
 }
 
-export default function JoinMeeting() {
+export default function JoinMeeting({
+  joining,
+  setJoining,
+}: {
+  joining: boolean;
+  setJoining: Dispatch<SetStateAction<boolean>>;
+}) {
   const [joinInput, setJoinInput] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [joining, setJoining] = useState(false);
 
   const router = useRouter();
 
@@ -182,12 +187,12 @@ export default function JoinMeeting() {
       </div>
 
       {/* Helper / error text */}
-      <div className="mt-2 flex items-center justify-between px-1">
+      <div className="mt-2 flex items-center justify-between px-1 relative">
         <p
           id={hintId}
           role={error ? "alert" : undefined}
           aria-live="polite"
-          className="text-[11px] uppercase tracking-wider text-white/40"
+          className="text-[11px] uppercase tracking-wider text-white/40 absolute mt-3"
           data-testid="join-meeting-hint"
         >
           {error ? (

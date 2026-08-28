@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Dispatch, SetStateAction, useEffect, useRef, useState } from "react";
 import {
   Mic,
   MicOff,
@@ -27,13 +27,16 @@ import {
 import { Button } from "@repo/ui/components/button";
 import { useMeeting } from "@/store/meeting";
 import { useMeetingMedia } from "@/store/meeting-media";
-import { toggleCamera, toggleMic } from "@/lib/media-manager";
-import { handleIsRecording, handleScreenShare } from "@/lib/peer-manager";
+import { toggleCamera, toggleMic } from "@/lib/meeting/media-manager";
+import {
+  handleIsRecording,
+  handleScreenShare,
+} from "@/lib/meeting/peer-manager";
 import Image from "next/image";
-import { handleSendMediaOn } from "@/lib/media-on";
+import { handleSendMediaOn } from "@/lib/meeting/media-on";
 import EndMeetingModal from "../modals/end-meeting-modal";
-import { handleSendHandRaise } from "@/lib/hand-raise";
-import { handleSendEmoji } from "@/lib/emoji-reaction";
+import { handleSendHandRaise } from "@/lib/meeting/hand-raise";
+import { handleSendEmoji } from "@/lib/meeting/emoji-reaction";
 
 const REACTIONS = ["❤️", "👍", "👏", "🎉", "😂", "🙌", "🔥", "✨"];
 
@@ -61,7 +64,6 @@ function CtrlBtn({ active, danger, onClick, label, children, testid }: any) {
     </Tooltip>
   );
 }
-
 
 // Row item used inside the "More options" popover on small screens, Mirrors the same styling language
 function MoreMenuItem({

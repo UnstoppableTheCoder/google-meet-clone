@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { Actions, State } from "./types/meeting.types";
+import { Actions, State } from "./types/meeting";
 import { Participant, MediaOnPayload } from "@repo/types";
 import { ActivePanel } from "@/types/meeting.types";
 import { devtools } from "zustand/middleware";

@@ -3,9 +3,10 @@
 import { motion } from "framer-motion";
 import { Hand, Video, Clock } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
-import JoinMeeting from "./components/join-meeting";
+import JoinMeeting from "./components/meeting-actions";
 import RecentMeetings from "./components/recent-meetings";
 import { useState } from "react";
+import MeetingActions from "./components/meeting-actions";
 
 const springIn = {
   initial: { x: 40, opacity: 0 },
@@ -80,7 +81,7 @@ export default function DashboardPage() {
           </div>
 
           <div className="p-4 sm:p-6">
-            <JoinMeeting />
+            <MeetingActions />
           </div>
         </motion.section>
 

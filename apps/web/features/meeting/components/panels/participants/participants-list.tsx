@@ -9,7 +9,7 @@ import {
   MoreVertical,
 } from "lucide-react";
 import { useMeeting } from "@/store/meeting";
-import { toggleCamera, toggleMic } from "@/lib/media-manager";
+import { toggleCamera, toggleMic } from "@/lib/meeting/media-manager";
 import { Participant } from "@repo/types";
 import Image from "next/image";
 import { Button } from "@repo/ui/components/button";

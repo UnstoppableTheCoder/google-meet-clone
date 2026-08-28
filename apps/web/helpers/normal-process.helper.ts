@@ -6,9 +6,9 @@ import {
   ChatMessage,
 } from "@repo/types";
 import { useMeeting } from "../store/meeting";
-import { getWSConnection } from "@/lib/socket-manager";
+import { getWSConnection } from "@/lib/meeting/socket-manager";
 import { redirect } from "next/navigation";
-import { createPeerConnection } from "@/lib/peer-manager";
+import { createPeerConnection } from "@/lib/meeting/peer-manager";
 import { useChat } from "@/store/chat";
 import { useMeetingMedia } from "@/store/meeting-media";
 import { deleteMeetingParticipant } from "@/features/meeting/actions/meeting-participant";

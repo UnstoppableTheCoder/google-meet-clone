@@ -1,3 +1,5 @@
+# when you record screen - stop that from being rendered on screen
+
 # change the id of message & file once it's saved in db
 
 # When creating the meeting - you are saving meeting.id instead of meetingID -> Fix this

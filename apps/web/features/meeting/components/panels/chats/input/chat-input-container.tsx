@@ -10,7 +10,7 @@ import React, {
 } from "react";
 import { ChevronDown, Loader, Paperclip, Send } from "lucide-react";
 
-import { getWSConnection } from "@/lib/socket-manager";
+import { getWSConnection } from "@/lib/meeting/socket-manager";
 import { useChat } from "@/store/chat";
 import { useMeeting } from "@/store/meeting";
 import { capitalizeName } from "@/utils/capitalize";

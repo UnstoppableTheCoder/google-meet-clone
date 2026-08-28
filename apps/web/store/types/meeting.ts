@@ -1,5 +1,4 @@
-import { ActivePanel } from "@/types/meeting.types";
-import { Participant, MediaOnPayload } from "@repo/types";
+import { Participant, MediaOnPayload, ActivePanel } from "@repo/types";
 
 export interface State {
   currentParticipant: Participant | null;

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
-import { Actions, State } from "./types/meeting-media.types";
+import { Actions, State } from "./types/meeting-media";
 
 export const useMeetingMedia = create<State & Actions>()(
   devtools((set) => ({

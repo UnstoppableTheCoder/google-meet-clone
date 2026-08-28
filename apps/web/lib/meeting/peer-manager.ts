@@ -8,8 +8,7 @@ import {
   resetScreenStream,
 } from "./media-manager";
 import { useMeetingMedia } from "@/store/meeting-media";
-import { PeerConnections, RemoteStreams, RTPSenders } from "./types/lib.types";
-import { handleSendMediaOn } from "./media-on";
+import { PeerConnections, RemoteStreams, RTPSenders } from "../types";
 
 const peerConnections: PeerConnections = {};
 const rtpSenders: RTPSenders = {};

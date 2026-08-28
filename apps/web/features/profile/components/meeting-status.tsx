@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import { Video, Users, Timer } from "lucide-react";
-import { getMeetingsStatus } from "../actions/meeting-status";
 import { authClient } from "@/lib/auth-client";
+import { getMeetingsStatus } from "@/features/meeting/actions/meeting";
 
 interface MeetingsInfo {
   hostedMeetings: number;

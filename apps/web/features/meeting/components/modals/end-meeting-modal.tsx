@@ -3,7 +3,7 @@ import { useMeeting } from "@/store/meeting";
 import { useRouter } from "next/navigation";
 import { useChat } from "@/store/chat";
 import { useMeetingMedia } from "@/store/meeting-media";
-import { getWSConnection } from "@/lib/socket-manager";
+import { getWSConnection } from "@/lib/meeting/socket-manager";
 import { labels, types } from "@repo/constants";
 import { PhoneOff, AlertTriangle, ArrowLeft } from "lucide-react";
 import {

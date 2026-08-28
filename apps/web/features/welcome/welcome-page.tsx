@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Video, Plus, Link2, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
-import JoinMeeting from "@/features/welcome/components/join-meeting";
+import JoinMeeting from "@/features/shared/join-meeting";
 import { Button } from "@repo/ui/components/button";
 import { authClient } from "@/lib/auth-client";
 import { v4 as uuidv4 } from "uuid";
@@ -16,7 +16,8 @@ export default function WelcomePage() {
   const { data: session } = authClient.useSession();
   const user = session?.user;
   const [creatingMeeting, setCreatingMeeting] = useState(false);
-  const isCreateDisabled = creatingMeeting || !user?.id;
+  const [joining, setJoining] = useState(false);
+  const isCreateDisabled = creatingMeeting || !user?.id || joining;
 
   const handleCreateMeeting = async () => {
     const userId = user?.id;
@@ -170,7 +171,7 @@ export default function WelcomePage() {
             </p>
 
             <div className="mt-8">
-              <JoinMeeting />
+              <JoinMeeting joining={joining} setJoining={setJoining} />
             </div>
           </motion.div>
         </div>

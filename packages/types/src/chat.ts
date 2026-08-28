@@ -1,23 +1,11 @@
-import type { MimeType, Participant } from "./types";
-
-export interface HandRaisePayload {
-  handRaise: boolean;
-  handRaiserId: string;
-  meetingId: string;
-}
-
-export interface MediaOnPayload {
-  cameraOn: boolean;
-  micOn: boolean;
-  participantId: string;
-  meetingId: string;
-}
-
-export interface EmojiReactionPayload {
-  reaction: string;
-  participantId: string;
-  meetingId: string;
-}
+export type MimeType =
+  | "application/pdf"
+  | "image/png"
+  | "image/jpeg"
+  | "image/svg+xml"
+  | "video/mp4"
+  | "video/webm"
+  | "application/zip";
 
 export type ChatMessageType = "PUBLIC" | "PRIVATE";
 
@@ -43,8 +31,4 @@ export interface ChatMessage {
   createdAt: Date;
   updatedAt: Date;
   status: "sending" | "sent" | "failed";
-}
-
-export interface LeaveMeetingPayload {
-  leftParticipant: Participant;
 }

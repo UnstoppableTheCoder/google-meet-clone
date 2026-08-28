@@ -4,9 +4,9 @@ import ParticipantTile from "./participant-tile";
 import { useMeeting } from "@/store/meeting";
 import { useMeetingMedia } from "@/store/meeting-media";
 import { useEffect } from "react";
-import { createLocalStream } from "@/lib/media-manager";
+import { createLocalStream } from "@/lib/meeting/media-manager";
 import { Participant } from "@repo/types";
-import { getRemoteStream } from "@/lib/peer-manager";
+import { getRemoteStream } from "@/lib/meeting/peer-manager";
 
 function gridColsForCount(count: number) {
   if (count <= 1) return "grid-cols-1";
@@ -32,7 +32,6 @@ function gridRowsForCount(count: number) {
 export default function VideoGrid({
   participants,
   pinned,
-  screenSharing,
   videoRefs,
   registerVideoRef,
   unregisterVideoRef,
@@ -56,8 +55,6 @@ export default function VideoGrid({
 
     const elements = videoRefs.current[currentParticipant.id];
     if (!elements) return;
-
-    console.log("Local Streams: ", localStream);
 
     elements.forEach((video: HTMLVideoElement) => {
       video.muted = true;
@@ -117,7 +114,7 @@ export default function VideoGrid({
             unregisterVideoRef={unregisterVideoRef}
           />
 
-          {screenSharing && (
+          {screenShare && (
             <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 text-xs bg-primary/90 text-primary-foreground px-2.5 py-1 rounded-full shadow">
               <MonitorUp className="w-3.5 h-3.5" /> Presenting
             </div>
@@ -168,7 +165,7 @@ export default function VideoGrid({
       data-testid="video-area-grid"
       className="flex-1 min-h-0 p-3 md:p-5 relative"
     >
-      {screenSharing && (
+      {screenShare && (
         <div className="absolute top-4 left-4 z-20 inline-flex items-center gap-1.5 text-xs bg-primary/90 text-primary-foreground px-2.5 py-1 rounded-full shadow">
           <MonitorUp className="w-3.5 h-3.5" /> You are presenting
         </div>

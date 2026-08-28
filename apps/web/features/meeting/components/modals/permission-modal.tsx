@@ -1,4 +1,4 @@
-import { getWSConnection } from "@/lib/socket-manager";
+import { getWSConnection } from "@/lib/meeting/socket-manager";
 import { useMeeting } from "@/store/meeting";
 import { labels, types } from "@repo/constants";
 import { Button } from "@repo/ui/components/button";

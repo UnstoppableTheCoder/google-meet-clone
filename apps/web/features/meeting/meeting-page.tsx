@@ -6,8 +6,11 @@ import { useParams, useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 
 import { useMeeting } from "@/store/meeting";
-import { closeWsConnection, setWsConnection } from "@/lib/socket-manager";
-import { signaling } from "@/lib/signaling";
+import {
+  closeWsConnection,
+  setWsConnection,
+} from "@/lib/meeting/socket-manager";
+import { signaling } from "@/lib/meeting/signaling";
 
 import MeetingHeader from "./components/header/meeting-header";
 import VideoGrid from "./components/video/video-grid";
@@ -33,7 +36,6 @@ export default function MeetingPage() {
   const { data: session } = authClient.useSession();
 
   // ---------- Local UI state ----------
-  const [screenSharing, setScreenSharing] = useState(false);
   const [showFilmstrip, setShowFilmstrip] = useState(true);
   const [showPermissionMessage, setShowPermissionMessage] = useState(false);
 
@@ -282,7 +284,6 @@ export default function MeetingPage() {
           <VideoGrid
             participants={participants}
             pinned={pinned}
-            screenSharing={screenSharing}
             videoRefs={videoRefs}
             registerVideoRef={registerVideoRef}
             unregisterVideoRef={unregisterVideoRef}

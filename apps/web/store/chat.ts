@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
-import { Actions, State } from "./types/chat-types";
+import { Actions, State } from "./types/chat";
 import { ChatMessage } from "@repo/types";
 
 export const useChat = create<State & Actions>()(

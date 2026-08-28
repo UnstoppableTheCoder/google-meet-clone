@@ -2,7 +2,7 @@ import {
   createPeerConnection,
   getPeerConnection,
   sendToSignalingServer,
-} from "@/lib/peer-manager";
+} from "@/lib/meeting/peer-manager";
 import { labels, types } from "@repo/constants";
 
 const pendingIceCandidates: Record<string, RTCIceCandidate[]> = {};

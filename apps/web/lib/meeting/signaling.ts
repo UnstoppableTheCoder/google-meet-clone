@@ -3,7 +3,7 @@ import { useMeeting } from "@/store/meeting";
 import {
   handleNormalProcess,
   handleWebRTCProcess,
-} from "../handlers/process.handler";
+} from "../../handlers/process.handler";
 
 export const signaling = (ws: WebSocket) => {
   ws.onopen = () => {

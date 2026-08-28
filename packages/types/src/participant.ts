@@ -18,12 +18,3 @@ export interface Participant {
     cameraOn?: boolean;
   };
 }
-
-export type MimeType =
-  | "application/pdf"
-  | "image/png"
-  | "image/jpeg"
-  | "image/svg+xml"
-  | "video/mp4"
-  | "video/webm"
-  | "application/zip";
