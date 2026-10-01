@@ -7,6 +7,6 @@ export function getUsername(recipientId: string) {
 
   const allParticipants = [currentParticipant, ...otherParticipants];
 
-  const participant = allParticipants.find((p) => p.id === recipientId);
+  const participant = allParticipants.find((p) => p.userId === recipientId);
   return participant?.username;
 }

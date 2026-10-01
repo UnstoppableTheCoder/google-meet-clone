@@ -134,7 +134,7 @@ export default function MeetingHeader({
 
   useEffect(() => {
     if (!currentParticipant || startTime) return;
-    const { meetingId, id: userId } = currentParticipant;
+    const { meetingId, userId } = currentParticipant;
     let cancelled = false;
     (async () => {
       const result = await getMeetingParticipant(meetingId, userId);

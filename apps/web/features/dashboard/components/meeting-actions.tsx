@@ -2,14 +2,11 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, ArrowRight, Link2, Keyboard, Loader2 } from "lucide-react";
-import { v4 as uuidv4 } from "uuid";
+import { Plus, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@repo/ui/components/button";
-import { Input } from "@repo/ui/components/input";
 import { authClient } from "@/lib/auth-client";
-import { createMeeting, joinMeeting } from "@/features/meeting/actions/meeting";
-import { motion } from "framer-motion";
+import { createMeeting } from "@/features/meeting/actions/meeting";
 import JoinMeeting from "@/features/shared/join-meeting";
 
 export default function MeetingActions() {

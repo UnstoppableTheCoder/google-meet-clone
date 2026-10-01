@@ -53,7 +53,7 @@ export default function VideoGrid({
   useEffect(() => {
     if (!currentParticipant || !localStream) return;
 
-    const elements = videoRefs.current[currentParticipant.id];
+    const elements = videoRefs.current[currentParticipant.userId];
     if (!elements) return;
 
     elements.forEach((video: HTMLVideoElement) => {
@@ -66,7 +66,7 @@ export default function VideoGrid({
   useEffect(() => {
     if (!currentParticipant) return;
 
-    const elements = videoRefs.current[currentParticipant.id];
+    const elements = videoRefs.current[currentParticipant.userId];
     if (!elements) return;
 
     const stream = screenShare && screenStream ? screenStream : localStream;
@@ -80,8 +80,8 @@ export default function VideoGrid({
   // Remote Streams assignments
   useEffect(() => {
     otherParticipants.forEach((participant: Participant) => {
-      const elements = videoRefs.current[participant.id];
-      const remoteStream = getRemoteStream(participant.id);
+      const elements = videoRefs.current[participant.userId];
+      const remoteStream = getRemoteStream(participant.userId);
 
       console.log("Remote Streams: ", remoteStream);
       if (!remoteStream || !elements) return;
@@ -93,7 +93,7 @@ export default function VideoGrid({
   }, [otherParticipants, remoteStreamVersion, pinned]);
 
   if (pinned) {
-    const others = participants.filter((p: any) => p.id !== pinned.id);
+    const others = participants.filter((p: any) => p.userId !== pinned.id);
 
     return (
       <div

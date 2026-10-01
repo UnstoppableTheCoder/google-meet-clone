@@ -1,19 +1,11 @@
-# when you record screen - stop that from being rendered on screen
+# Make the message UI better
 
-# change the id of message & file once it's saved in db
+# Add video full screen option
 
-# When creating the meeting - you are saving meeting.id instead of meetingID -> Fix this
+# Add the preview when updating the profile picture
 
-# Fix the join meeting -> generate uuid & save it while creating the meeting & joining
-
-# Don't save meetingId by default - because that needs to changed when you join
+# Refine the ws logic
 
 # Add as many features of Better Auth as possible
 
 # Work on the Deployment part
-
-# Add the meeting video pin option
-
-# Refine the ws logic
-
-# Add the preview when updating the profile picture

@@ -1,16 +1,16 @@
 export interface Participant {
-  id: string;
+  userId: string;
   username: string;
   avatar: string;
   meetingId: string;
   meetingTitle: string;
   isHost: boolean;
-  isSelf?: boolean;
+  isSelf: boolean;
   micOn: boolean;
   cameraOn: boolean;
   handRaised: boolean;
-  hasJoinedMeeting?: boolean;
-  speaking?: boolean;
+  hasJoinedMeeting: boolean;
+  speaking: boolean;
   hue?: number;
   initials?: string;
   localSettings?: {

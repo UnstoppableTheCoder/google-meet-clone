@@ -1,7 +1,6 @@
 import { create } from "zustand";
 import { Actions, State } from "./types/meeting";
-import { Participant, MediaOnPayload } from "@repo/types";
-import { ActivePanel } from "@/types/meeting.types";
+import { Participant, MediaOnPayload, ActivePanel } from "@repo/types";
 import { devtools } from "zustand/middleware";
 
 export const useMeeting = create<State & Actions>()(
@@ -24,14 +23,14 @@ export const useMeeting = create<State & Actions>()(
     setOtherParticipants: (otherParticipants: Participant[]) =>
       set((state) => {
         const existingIds = new Set(
-          state.otherParticipants.map((participant) => participant.id),
+          state.otherParticipants.map((participant) => participant.userId),
         );
 
         return {
           otherParticipants: [
             ...state.otherParticipants,
             ...otherParticipants.filter(
-              (participant) => !existingIds.has(participant.id),
+              (participant) => !existingIds.has(participant.userId),
             ),
           ],
         };
@@ -48,7 +47,7 @@ export const useMeeting = create<State & Actions>()(
       set((state) => {
         return {
           otherParticipants: state.otherParticipants.filter(
-            (participant) => participant.id !== leftParticipantId,
+            (participant) => participant.userId !== leftParticipantId,
           ),
         };
       }),
@@ -74,7 +73,7 @@ export const useMeeting = create<State & Actions>()(
     removeJoiningParticipant: (id: string) =>
       set((state) => ({
         joiningParticipants: state.joiningParticipants.filter(
-          (participant) => participant.id !== id,
+          (participant) => participant.userId !== id,
         ),
       })),
 
@@ -88,7 +87,7 @@ export const useMeeting = create<State & Actions>()(
     ) =>
       set((state) => ({
         otherParticipants: state.otherParticipants.map((participant) =>
-          participant.id === participantId
+          participant.userId === participantId
             ? {
                 ...participant,
                 localSettings: { ...participant.localSettings, cameraOn },
@@ -101,7 +100,7 @@ export const useMeeting = create<State & Actions>()(
       set((state) => {
         return {
           otherParticipants: state.otherParticipants.map((participant) =>
-            participant.id === participantId
+            participant.userId === participantId
               ? {
                   ...participant,
                   localSettings: { ...participant.localSettings, micOn },
@@ -116,7 +115,7 @@ export const useMeeting = create<State & Actions>()(
         const otherParticipants = state.otherParticipants;
 
         const participant = otherParticipants.find(
-          (p) => p.id === handRaiserId,
+          (p) => p.userId === handRaiserId,
         );
         if (!participant) return { otherParticipants };
 
@@ -133,7 +132,7 @@ export const useMeeting = create<State & Actions>()(
     }: MediaOnPayload) =>
       set((state) => ({
         otherParticipants: state.otherParticipants.map((participant) =>
-          participant.id === participantId
+          participant.userId === participantId
             ? { ...participant, micOn, cameraOn }
             : participant,
         ),

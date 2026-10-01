@@ -10,6 +10,7 @@ import {
   handleInformOthersAboutLeftParticipant,
   handleInformOthersAboutNewParticipant,
   handleMediaOn,
+  handleMessageSendAck,
   handleNotRequestingToJoinMeeting,
   handleReceiveMessage,
   handleRequestToJoinMeeting,
@@ -47,6 +48,10 @@ export function handleNormalProcess(data: any) {
 
     case types.RECEIVE_MESSAGE:
       handleReceiveMessage(data.payload);
+      break;
+
+    case types.MESSAGE_SEND_ACK:
+      handleMessageSendAck(data.payload);
       break;
 
     case types.HAND_RAISE:

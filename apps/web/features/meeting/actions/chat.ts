@@ -2,7 +2,6 @@
 
 import { DeleteObjectsCommand } from "@aws-sdk/client-s3";
 import { prisma } from "@repo/db";
-
 import { s3 } from "@/lib/s3";
 import { auth } from "@repo/auth";
 import { ChatMessageType, MimeType } from "@repo/types";
@@ -16,7 +15,6 @@ export interface ChatFilePayload {
 }
 
 export interface ChatMessagePayload {
-  clientMessageId: string;
   type: ChatMessageType;
   senderId: string;
   recipientId: string | null;
@@ -35,6 +33,7 @@ async function getAuthenticatedUser() {
   return session.user;
 }
 
+// Not being used
 export async function saveChatToDB(chatPayload: ChatMessagePayload) {
   try {
     const user = await getAuthenticatedUser();
@@ -86,7 +85,6 @@ export async function saveChatToDB(chatPayload: ChatMessagePayload) {
       message: "Saved chat to DB successfully",
       data: {
         messageId: message.id,
-        clientMessageId: chatPayload.clientMessageId,
       },
     };
   } catch (error) {

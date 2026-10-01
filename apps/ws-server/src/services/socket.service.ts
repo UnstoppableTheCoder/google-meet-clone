@@ -8,7 +8,7 @@ export function informOthersAboutNewParticipant(
   newParticipant: Participant,
 ) {
   otherParticipants.forEach((participant) => {
-    const ws = connections[participant.id];
+    const ws = connections[participant.userId];
 
     const message = {
       label: labels.NORMAL_PROCESS,
@@ -26,7 +26,7 @@ export function informNewParticipantAboutOthers(
   otherParticipants: Participant[],
   newParticipant: Participant,
 ) {
-  const ws = connections[newParticipant.id];
+  const ws = connections[newParticipant.userId];
   const message = {
     label: labels.NORMAL_PROCESS,
     data: {
@@ -42,18 +42,18 @@ export function handleIsAlreadyParticipant(
   meeting: Meeting,
 ) {
   const otherParticipants = meeting.participants.filter(
-    (p) => p.id !== participant.id,
+    (p) => p.userId !== participant.userId,
   );
 
   const newParticipant = meeting.participants.find(
-    (p) => p.id === participant.id,
+    (p) => p.userId === participant.userId,
   );
   if (!newParticipant) return;
 
-  if (meeting.host?.id === newParticipant.id) {
+  if (meeting.host?.userId === newParticipant.userId) {
     // participant.isHost = true;
 
-    const ws = connections[newParticipant.id];
+    const ws = connections[newParticipant.userId];
     const message = {
       label: labels.NORMAL_PROCESS,
       data: {
@@ -78,11 +78,11 @@ export function informOthersAboutLeftParticipant(
   leftParticipant: Participant,
 ) {
   for (const participant of meeting.participants) {
-    if (participant.id === leftParticipant.id) {
+    if (participant.userId === leftParticipant.userId) {
       continue;
     }
 
-    const ws = connections[participant.id];
+    const ws = connections[participant.userId];
 
     const message = {
       label: labels.NORMAL_PROCESS,

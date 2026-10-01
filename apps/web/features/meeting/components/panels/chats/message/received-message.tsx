@@ -11,7 +11,7 @@ export default function ReceivedMessage({ chat }: { chat: ChatMessage }) {
   const leftParticipants = useMeeting((s) => s.leftParticipants);
 
   const sender = [...otherParticipants, ...leftParticipants].find(
-    (p) => p.id === chat.senderId,
+    (p) => p.userId === chat.senderId,
   );
   if (!sender) return null;
 

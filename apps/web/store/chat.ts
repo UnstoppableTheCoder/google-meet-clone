@@ -10,10 +10,48 @@ export const useChat = create<State & Actions>()(
     setChat: (chat: ChatMessage) =>
       set((state) => ({ chats: [...state.chats, chat] })),
 
-    setChats: (chats: ChatMessage[]) => set((state) => ({ chats })),
+    setChats: (chats) => set({ chats }),
 
-    resetChat: () => {
-      set({ chats: [] });
-    },
+    acknowledgeChat: ({
+      messageId,
+      clientMessageId,
+      status,
+    }: {
+      messageId?: string;
+      clientMessageId: string;
+      status: "sent" | "failed";
+    }) =>
+      set((state) => ({
+        chats: state.chats.map((chat) =>
+          chat.clientMessageId === clientMessageId
+            ? {
+                ...chat,
+                ...(messageId && { id: messageId }),
+                status,
+              }
+            : chat,
+        ),
+      })),
+
+    retryChat: (clientMessageId: string) =>
+      set((state) => ({
+        chats: state.chats.map((chat) =>
+          chat.clientMessageId === clientMessageId
+            ? {
+                ...chat,
+                status: "sending",
+              }
+            : chat,
+        ),
+      })),
+
+    removeChat: (clientMessageId: string) =>
+      set((state) => ({
+        chats: state.chats.filter(
+          (chat) => chat.clientMessageId !== clientMessageId,
+        ),
+      })),
+
+    resetChat: () => set({ chats: [] }),
   })),
 );

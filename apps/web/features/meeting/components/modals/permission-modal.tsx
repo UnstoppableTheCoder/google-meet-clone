@@ -31,7 +31,7 @@ export default function PermissionModal() {
 
   const handlePermission = (granted: boolean, id: string) => {
     const ws = getWSConnection();
-    const newParticipant = joiningParticipants.find((p) => p.id === id);
+    const newParticipant = joiningParticipants.find((p) => p.userId === id);
     if (!newParticipant) return;
 
     const message = {
@@ -112,8 +112,8 @@ export default function PermissionModal() {
           >
             {joiningParticipants.map((participant) => (
               <li
-                key={participant.id}
-                data-testid={`permission-row-${participant.id}`}
+                key={participant.userId}
+                data-testid={`permission-row-${participant.userId}`}
                 className="flex items-center justify-between gap-3 rounded-2xl bg-white/5 border border-white/5 px-3 py-2"
               >
                 <div className="min-w-0">
@@ -127,19 +127,19 @@ export default function PermissionModal() {
 
                 <div className="flex items-center gap-1">
                   <Button
-                    data-testid={`permission-deny-${participant.id}`}
+                    data-testid={`permission-deny-${participant.userId}`}
                     variant="ghost"
                     size="icon"
-                    onClick={() => handlePermission(false, participant.id)}
+                    onClick={() => handlePermission(false, participant.userId)}
                     aria-label={`Deny ${participant.username}`}
                     className="h-8 w-8 rounded-full text-white/70 hover:text-white hover:bg-white/10 transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/40"
                   >
                     <X className="h-4 w-4" />
                   </Button>
                   <Button
-                    data-testid={`permission-allow-${participant.id}`}
+                    data-testid={`permission-allow-${participant.userId}`}
                     size="icon"
-                    onClick={() => handlePermission(true, participant.id)}
+                    onClick={() => handlePermission(true, participant.userId)}
                     aria-label={`Allow ${participant.username}`}
                     className="h-8 w-8 rounded-full bg-blue-500 hover:bg-blue-500/90 text-white transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/40"
                   >

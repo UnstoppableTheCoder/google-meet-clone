@@ -1,4 +1,6 @@
-import "../../env";
+import dotenv from "dotenv";
+dotenv.config();
+
 import { APIError, betterAuth } from "better-auth";
 import { bearer } from "better-auth/plugins";
 import { prismaAdapter } from "better-auth/adapters/prisma";

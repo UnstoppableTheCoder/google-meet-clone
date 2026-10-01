@@ -9,17 +9,14 @@ import React, {
   useState,
 } from "react";
 import { ChevronDown, Loader, Paperclip, Send } from "lucide-react";
-
 import { getWSConnection } from "@/lib/meeting/socket-manager";
 import { useChat } from "@/store/chat";
 import { useMeeting } from "@/store/meeting";
 import { capitalizeName } from "@/utils/capitalize";
-
 import { labels, types } from "@repo/constants";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 import { v4 as uuidv4 } from "uuid";
-import { saveChatToDB } from "@/features/meeting/actions/chat";
 import { FileType } from "./chat-input";
 import { ChatMessage } from "@repo/types";
 import { file } from "better-auth";
@@ -131,7 +128,7 @@ export default function ChatInputContainer({
     const chatPayload: ChatMessage = {
       id: clientMessageId,
       clientMessageId: clientMessageId,
-      senderId: currentParticipant.id,
+      senderId: currentParticipant.userId,
       recipientId: recipient.id,
       meetingId: currentParticipant.meetingId,
       message: chatMessage.trim(),
@@ -162,23 +159,24 @@ export default function ChatInputContainer({
       );
 
       // Persist in database.
-      const result = await saveChatToDB({
-        clientMessageId: chatPayload.clientMessageId,
-        meetingId: chatPayload.meetingId,
-        message: chatPayload.message,
-        recipientId: chatPayload.recipientId,
-        senderId: chatPayload.senderId,
-        type: chatPayload.type,
-        files: files.map((file) => {
-          const { fileUrl, ...fileData } = file;
-          return fileData;
-        }),
-      });
+      //todo: Right flow -> Send the message - save it in db -> acknowledge yourself & broadcast to others
+      // const result = await saveChatToDB({
+      //   clientMessageId: chatPayload.clientMessageId,
+      //   meetingId: chatPayload.meetingId,
+      //   message: chatPayload.message,
+      //   recipientId: chatPayload.recipientId,
+      //   senderId: chatPayload.senderId,
+      //   type: chatPayload.type,
+      //   files: files.map((file) => {
+      //     const { fileUrl, ...fileData } = file;
+      //     return fileData;
+      //   }),
+      // });
 
-      if (!result.success) {
-        console.error("Failed to save chat:", result.message);
-        return;
-      }
+      // if (!result.success) {
+      //   console.error("Failed to save chat:", result.message);
+      //   return;
+      // }
 
       // Clear input only after successful DB save.
       setChatMessage("");
@@ -212,14 +210,14 @@ export default function ChatInputContainer({
       return;
     }
 
-    const participant = otherParticipants.find((p) => p.id === value);
+    const participant = otherParticipants.find((p) => p.userId === value);
 
     if (!participant) {
       return;
     }
 
     setRecipient({
-      id: participant.id,
+      id: participant.userId,
       name: participant.username,
     });
   };
@@ -240,8 +238,8 @@ export default function ChatInputContainer({
 
           {otherParticipants.map((participant) => (
             <option
-              key={participant.id}
-              value={participant.id}
+              key={participant.userId}
+              value={participant.userId}
               className="bg-[#1a1d23] text-white"
             >
               Send to {capitalizeName(participant.username)}

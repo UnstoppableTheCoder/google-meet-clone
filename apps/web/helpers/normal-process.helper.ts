@@ -67,7 +67,7 @@ export function handleInformOthersAboutNewParticipant({
   addNewParticipant(participant);
   setNewlyJoinedParticipant(participant);
 
-  createPeerConnection(newParticipant.id);
+  createPeerConnection(newParticipant.userId);
 }
 
 export function handleInformNewParticipantAboutOthers({
@@ -103,7 +103,7 @@ export function handleInformNewParticipantAboutOthers({
 
   // Create Peer Connections for other participants
   otherParticipants.forEach((participant) => {
-    createPeerConnection(participant.id);
+    createPeerConnection(participant.userId);
   });
 }
 
@@ -113,7 +113,7 @@ export async function handelDenyJoiningMeeting({
   newParticipant: Participant;
 }) {
   console.log("Event: denyJoiningMeeting");
-  const { id: userId, meetingId } = newParticipant;
+  const { userId, meetingId } = newParticipant;
 
   await deleteMeetingParticipant(userId, meetingId);
 
@@ -132,13 +132,26 @@ export function handleInformOthersAboutLeftParticipant({
   const removeLeftParticipant = useMeeting.getState().removeLeftParticipant;
   const setLeftParticipant = useMeeting.getState().setLeftParticipant;
 
-  removeLeftParticipant(leftParticipant.id); // from the otherParticipants array
+  removeLeftParticipant(leftParticipant.userId); // Remove from the otherParticipants array
   setLeftParticipant(leftParticipant);
 }
 
 export function handleReceiveMessage(chat: ChatMessage) {
+  console.log("Event: receiveMessage");
+
   const setChat = useChat.getState().setChat;
   setChat(chat);
+}
+
+export function handleMessageSendAck(messageSendAckData: {
+  messageId: string;
+  clientMessageId: string;
+  status: "sent" | "failed";
+}) {
+  console.log("Event: messageSendAck");
+
+  const acknowledgeChat = useChat.getState().acknowledgeChat;
+  acknowledgeChat(messageSendAckData);
 }
 
 export function handleHandRaise(payload: HandRaisePayload) {
@@ -188,7 +201,7 @@ export async function handleEndMeeting(payload: null) {
 
   setIsEnded(true);
 
-  await saveEndMeeting(currentParticipant.id, currentParticipant.meetingId);
+  await saveEndMeeting(currentParticipant.userId, currentParticipant.meetingId);
 
   resetMeeting();
   resetMeetingMedia();

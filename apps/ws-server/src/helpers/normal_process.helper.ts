@@ -14,6 +14,7 @@ import {
   informOthersAboutLeftParticipant,
   informOthersAboutNewParticipant,
 } from "../services/socket.service";
+import { prisma } from "@repo/db";
 
 export function handleAskToConnect({
   newParticipant,
@@ -22,7 +23,7 @@ export function handleAskToConnect({
 }) {
   console.log("Event: askToConnect");
 
-  const { meetingId, id } = newParticipant;
+  const { meetingId, userId } = newParticipant;
 
   if (!meetings[meetingId]) {
     meetings[meetingId] = {
@@ -35,7 +36,9 @@ export function handleAskToConnect({
   console.log("MEETINGS ask to connect: ", meeting.host);
   console.log("Participants: ", meeting.participants);
 
-  const isAlreadyParticipant = meeting.participants.some((p) => p.id === id);
+  const isAlreadyParticipant = meeting.participants.some(
+    (p) => p.userId === userId,
+  );
   if (isAlreadyParticipant) {
     handleIsAlreadyParticipant(newParticipant, meeting);
     return;
@@ -47,7 +50,7 @@ export function handleAskToConnect({
     meeting.participants.push(newParticipant);
 
     // Inform the host about himself
-    const ws = connections[id];
+    const ws = connections[userId];
     const message = {
       label: labels.NORMAL_PROCESS,
       data: {
@@ -63,7 +66,7 @@ export function handleAskToConnect({
   }
 
   // Notify the host about the joining of the new user
-  const ws = connections[meeting.host.id];
+  const ws = connections[meeting.host.userId];
 
   const message = {
     label: labels.NORMAL_PROCESS,
@@ -113,47 +116,127 @@ export function handleGrantJoiningPermission({
       },
     };
 
-    const ws = connections[newParticipant.id];
+    const ws = connections[newParticipant.userId];
     ws?.send(JSON.stringify(message));
   }
 }
 
-export function handleSendMessage(payload: ChatMessage) {
+export async function handleSendMessage(payload: ChatMessage) {
   const { meetingId, senderId, recipientId } = payload;
   const meeting = meetings[meetingId];
 
-  console.log(payload);
+  // Save Chat to DB
+  // Make sure the sender belongs to this meeting.
+  const member = await prisma.meetingParticipant.findFirst({
+    where: {
+      meetingId: payload.meetingId,
+      userId: payload.senderId,
+    },
+  });
 
-  if (recipientId === null) {
-    const otherParticipants = meeting?.participants.filter(
-      (participant) => participant.id !== senderId,
-    );
+  if (!member) {
+    return {
+      success: false,
+      message: "You are not a participant of this meeting",
+    };
+  }
 
-    otherParticipants?.forEach((participant) => {
-      const ws = connections[participant.id];
+  let {
+    files,
+    clientMessageId,
+    id,
+    createdAt,
+    updatedAt,
+    status,
+    ...messageData
+  } = payload;
 
-      const message = {
-        label: labels.NORMAL_PROCESS,
-        data: {
-          type: types.RECEIVE_MESSAGE,
-          payload,
+  // Removing fileUrl from file data
+  files = files.map((file) => {
+    let { fileUrl, ...fileData } = file;
+    return fileData;
+  });
+
+  const senderWs = connections[senderId];
+
+  try {
+    const savedMessage = await prisma.chatMessage.create({
+      data: {
+        ...messageData,
+        files: {
+          create: files.map((file) => {
+            let { fileUrl, messageId, ...fileData } = file;
+
+            return { ...fileData };
+          }),
         },
-      };
-
-      ws?.send(JSON.stringify(message));
+      },
+      include: {
+        files: true,
+      },
     });
-  } else {
-    const message = {
+
+    const messagePayload = {
       label: labels.NORMAL_PROCESS,
       data: {
         type: types.RECEIVE_MESSAGE,
-        payload,
+        payload: {
+          ...savedMessage,
+          clientMessageId: payload.clientMessageId,
+          status: "sent",
+        },
       },
     };
 
-    const ws = connections[recipientId];
+    const messageSendAckPayload = {
+      label: labels.NORMAL_PROCESS,
+      data: {
+        type: types.MESSAGE_SEND_ACK,
+        payload: {
+          messageId: savedMessage.id,
+          clientMessageId: payload.clientMessageId,
+          status: "sent",
+        },
+      },
+    };
 
-    ws?.send(JSON.stringify(message));
+    // Acknowledge the sender
+    senderWs?.send(JSON.stringify(messageSendAckPayload));
+
+    // Public Message
+    if (recipientId === null) {
+      // Send message to other participants
+      const otherParticipants = meeting?.participants.filter(
+        (participant) => participant.userId !== senderId,
+      );
+
+      otherParticipants?.forEach((participant) => {
+        const ws = connections[participant.userId];
+        ws?.send(JSON.stringify(messagePayload));
+      });
+
+      // Private Message
+    } else {
+      const ws = connections[recipientId];
+      ws?.send(JSON.stringify(messagePayload));
+    }
+  } catch (error) {
+    console.log("Error saving the message in db: ", error);
+
+    const messageSendAckPayload = {
+      label: labels.NORMAL_PROCESS,
+      data: {
+        type: types.MESSAGE_SEND_ACK,
+        payload: {
+          clientMessageId,
+          messageId: null,
+          status: "failed",
+        },
+      },
+    };
+
+    // Acknowledge the sender about the error
+    senderWs?.send(JSON.stringify(messageSendAckPayload));
   }
 }
 
@@ -164,11 +247,11 @@ export function handleHandRaise(payload: HandRaisePayload) {
   if (!meeting) return;
 
   const otherParticipants = meeting.participants.filter(
-    (p) => p.id !== handRaiserId,
+    (p) => p.userId !== handRaiserId,
   );
 
   otherParticipants.forEach((participant) => {
-    const ws = connections[participant.id];
+    const ws = connections[participant.userId];
 
     const message = {
       label: labels.NORMAL_PROCESS,
@@ -188,7 +271,9 @@ export function handleMediaOn(payload: MediaOnPayload) {
   const meeting = meetings[meetingId];
   if (!meeting) return;
 
-  const participant = meeting.participants.find((p) => p.id === participantId);
+  const participant = meeting.participants.find(
+    (p) => p.userId === participantId,
+  );
   if (!participant) return;
 
   // No changes
@@ -220,9 +305,9 @@ export function handleMediaOn(payload: MediaOnPayload) {
   });
 
   meeting.participants.forEach((p) => {
-    if (p.id === participantId) return;
+    if (p.userId === participantId) return;
 
-    connections[p.id]?.send(message);
+    connections[p.userId]?.send(message);
   });
 }
 
@@ -232,7 +317,9 @@ export function handleEmojiReaction(payload: EmojiReactionPayload) {
   const meeting = meetings[meetingId];
   if (!meeting) return;
 
-  const participant = meeting.participants.find((p) => p.id === participantId);
+  const participant = meeting.participants.find(
+    (p) => p.userId === participantId,
+  );
   if (!participant) return;
 
   // Broadcast the updated state
@@ -245,9 +332,9 @@ export function handleEmojiReaction(payload: EmojiReactionPayload) {
   });
 
   meeting.participants.forEach((p) => {
-    if (p.id === participantId) return;
+    if (p.userId === participantId) return;
 
-    connections[p.id]?.send(message);
+    connections[p.userId]?.send(message);
   });
 }
 
@@ -258,14 +345,14 @@ export function handleLeaveMeeting({ leftParticipant }: LeaveMeetingPayload) {
 
   // Get the index of the left participant
   const leftParticipantIndex = meeting.participants.findIndex(
-    (participant) => participant.id === leftParticipant.id,
+    (participant) => participant.userId === leftParticipant.userId,
   );
 
   // Remove the left participants from participants array
   meeting?.participants.splice(leftParticipantIndex, 1);
 
   // Remove Left Participants connection
-  delete connections[leftParticipant.id];
+  delete connections[leftParticipant.userId];
 
   // End the meeting
   if (meeting.participants.length === 0) {
@@ -281,7 +368,7 @@ export function handleLeaveMeeting({ leftParticipant }: LeaveMeetingPayload) {
     meeting.host = newHost;
 
     // Inform the new host about himself
-    const ws = connections[newHost.id];
+    const ws = connections[newHost.userId];
 
     const message = {
       label: labels.NORMAL_PROCESS,
@@ -308,12 +395,12 @@ export function handleEndMeeting({
   const meeting = meetings[meetingId];
 
   meeting?.participants.forEach((p) => {
-    if (p.id === participant.id) {
-      delete connections[p.id];
+    if (p.userId === participant.userId) {
+      delete connections[p.userId];
       return;
     }
 
-    const participantId = p.id;
+    const participantId = p.userId;
     const ws = connections[participantId];
     if (!ws) return;
 

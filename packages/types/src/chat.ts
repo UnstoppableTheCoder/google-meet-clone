@@ -21,7 +21,7 @@ export interface ChatFile {
 
 export interface ChatMessage {
   id: string;
-  clientMessageId: string;
+  clientMessageId?: string; // Just for updating the id once message is saved in db
   type: ChatMessageType;
   senderId: string;
   recipientId: string | null;
@@ -30,5 +30,9 @@ export interface ChatMessage {
   files: ChatFile[];
   createdAt: Date;
   updatedAt: Date;
-  status: "sending" | "sent" | "failed";
+  status: ChatMessageStatus;
 }
+
+export type ChatMessageStatus = "sending" | "sent" | "failed";
+
+export type ChatMessageAckStatus = "sent" | "failed";

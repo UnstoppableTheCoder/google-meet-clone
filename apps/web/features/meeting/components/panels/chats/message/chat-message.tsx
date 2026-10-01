@@ -9,7 +9,7 @@ export default function ChatMessage({ chat }: { chat: ChatMessageType }) {
   const currentParticipant = useMeeting((state) => state.currentParticipant);
   if (!currentParticipant) return null;
 
-  const isSender = currentParticipant.id === chat.senderId;
+  const isSender = currentParticipant.userId === chat.senderId;
 
   return (
     <div

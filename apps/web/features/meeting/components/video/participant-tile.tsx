@@ -60,15 +60,15 @@ export default function ParticipantTile({
 
   const setVideoRef = (element: HTMLVideoElement | null) => {
     if (previousVideoRef.current) {
-      unregisterVideoRef(participant.id, previousVideoRef.current);
+      unregisterVideoRef(participant.userId, previousVideoRef.current);
     }
     if (element) {
-      registerVideoRef(participant.id, element);
+      registerVideoRef(participant.userId, element);
     }
     previousVideoRef.current = element;
   };
 
-  const isLocal = participant.id === currentParticipant?.id;
+  const isLocal = participant.userId === currentParticipant?.userId;
 
   // Whether the camera feed should be visually displayed.
   // NOTE: the <video> element is ALWAYS rendered (below) so the ref is always
@@ -87,7 +87,7 @@ export default function ParticipantTile({
 
   return (
     <div
-      data-testid={`participant-tile-${participant.id}`}
+      data-testid={`participant-tile-${participant.userId}`}
       className={cn(
         "group relative w-full h-full rounded-2xl overflow-hidden tile-shadow",
         // Bluish base matching #111317 panel token with a slight blue lift
@@ -105,7 +105,7 @@ export default function ParticipantTile({
     >
       {/* Always-mounted video — ref registration happens regardless of camera state. */}
       <video
-        data-testid={`participant-video-${participant.id}`}
+        data-testid={`participant-video-${participant.userId}`}
         ref={setVideoRef}
         autoPlay
         loop
@@ -213,10 +213,10 @@ export default function ParticipantTile({
 
         {size !== "sm" && (
           <button
-            data-testid={`pin-btn-${participant.id}`}
+            data-testid={`pin-btn-${participant.userId}`}
             onClick={(e) => {
               e.stopPropagation();
-              togglePin(participant.id);
+              togglePin(participant.userId);
             }}
             aria-label={pinned ? "Unpin participant" : "Pin participant"}
             aria-pressed={pinned}

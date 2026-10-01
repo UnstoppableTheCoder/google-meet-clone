@@ -55,7 +55,7 @@ export async function createPeerConnection1(id: string) {
     const newlyJoinedParticipant = useMeeting.getState().newlyJoinedParticipant;
 
     if (!currentParticipant || !newlyJoinedParticipant) return;
-    if (currentParticipant.id === newlyJoinedParticipant.id) {
+    if (currentParticipant.userId === newlyJoinedParticipant.userId) {
       console.log("Skipping offer creation for newly joined participant");
       return;
     }
@@ -150,7 +150,7 @@ export async function createPeerConnection(id: string) {
 
       if (!currentParticipant || !newlyJoinedParticipant) return;
 
-      if (currentParticipant.id === newlyJoinedParticipant.id) {
+      if (currentParticipant.userId === newlyJoinedParticipant.userId) {
         console.log("Skipping offer creation");
         return;
       }
@@ -265,7 +265,11 @@ export function handleIsRecording(isRecording: boolean) {
 
 async function startRecording(isRecording: boolean) {
   // stream -> screen video + audio + my audio
-  const screenStream = await createScreenStream();
+  const screenStream = await navigator.mediaDevices.getDisplayMedia({
+    audio: true,
+    video: true,
+  });
+
   if (!screenStream) return;
   const localAudioStream = await navigator.mediaDevices.getUserMedia({
     audio: true,

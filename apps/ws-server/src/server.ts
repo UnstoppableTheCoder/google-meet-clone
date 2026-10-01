@@ -72,14 +72,14 @@ wss.on("connection", async (ws: WebSocket, req) => {
 
     // Get the index of the left participant
     const leftParticipantIndex = meeting.participants.findIndex(
-      (participant) => participant.id === connectionId,
+      (participant) => participant.userId === connectionId,
     );
 
     // Get the left Participant
     const leftParticipant = meeting?.participants[leftParticipantIndex];
     // Event when user decides not to join the meeting after sending a request
     if (!leftParticipant) {
-      const hostId = meeting.host ? meeting.host.id : "";
+      const hostId = meeting.host ? meeting.host.userId : "";
       const ws = connections[hostId];
 
       const message = {
@@ -96,11 +96,11 @@ wss.on("connection", async (ws: WebSocket, req) => {
 
     // Inform others about the leftParticipant
     for (const participant of meeting.participants) {
-      if (participant.id === leftParticipant.id) {
+      if (participant.userId === leftParticipant.userId) {
         continue;
       }
 
-      const ws = connections[participant.id];
+      const ws = connections[participant.userId];
 
       const message = {
         label: labels.NORMAL_PROCESS,
@@ -115,16 +115,19 @@ wss.on("connection", async (ws: WebSocket, req) => {
   });
 
   (async () => {
-    const headers = new Headers();
-    headers.set("Authorization", `Bearer ${token}`);
-
-    const session = await auth.api.getSession({ headers });
-
-    if (!session) {
-      console.log("Session doesn't exist");
-      ws.close();
-      return;
+    try {
+      const headers = new Headers();
+      headers.set("Authorization", `Bearer ${token}`);
+      const session = await auth.api.getSession({ headers });
+      console.log({ session });
+      if (!session) {
+        console.log("Session doesn't exist");
+        ws.close();
+        return;
+      }
+      (ws as any).session = session;
+    } catch (error) {
+      console.log(error);
     }
-    (ws as any).session = session;
   })();
 });

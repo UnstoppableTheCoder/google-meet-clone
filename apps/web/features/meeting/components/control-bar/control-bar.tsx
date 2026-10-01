@@ -1,4 +1,4 @@
-import { Dispatch, SetStateAction, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Mic,
   MicOff,
@@ -146,7 +146,7 @@ export default function ControlBar({
     handleSendMediaOn(
       screenShare || cameraOn,
       micOn,
-      currentParticipant.id,
+      currentParticipant.userId,
       currentParticipant.meetingId,
     );
   }, [screenShare, cameraOn, micOn, currentParticipant]);
@@ -178,7 +178,7 @@ export default function ControlBar({
         setCurrentParticipantHandRaise(newState);
         handleSendHandRaise(
           newState,
-          currentParticipant.id,
+          currentParticipant.userId,
           currentParticipant.meetingId,
         );
         break;
@@ -190,7 +190,7 @@ export default function ControlBar({
           setEmojiOpen(false);
           handleSendEmoji(
             reaction,
-            currentParticipant.id,
+            currentParticipant.userId,
             currentParticipant.meetingId,
           );
         }

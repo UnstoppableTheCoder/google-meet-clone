@@ -46,8 +46,8 @@ export default function ParticipantsList({ participants }: Props) {
   };
 
   const handleClick = (type: "mic" | "camera", participant: Participant) => {
-    const { localSettings, micOn, cameraOn, id } = participant;
-    const isSelf = participant.id === currentParticipant.id;
+    const { localSettings, micOn, cameraOn, userId } = participant;
+    const isSelf = participant.userId === currentParticipant.userId;
 
     if (isSelf) {
       if (type === "mic") {
@@ -61,9 +61,9 @@ export default function ParticipantsList({ participants }: Props) {
       }
     } else {
       if (type === "mic") {
-        setOtherParticipantLocalMic(!localSettings?.micOn, id);
+        setOtherParticipantLocalMic(!localSettings?.micOn, userId);
       } else {
-        setOtherParticipantLocalCamera(!localSettings?.cameraOn, id);
+        setOtherParticipantLocalCamera(!localSettings?.cameraOn, userId);
       }
     }
   };
@@ -91,8 +91,8 @@ export default function ParticipantsList({ participants }: Props) {
       className="flex flex-col gap-1 p-3"
     >
       {participants.map((participant) => {
-        const isSelf = participant.id === currentParticipant.id;
-        const isPinned = pinnedId === participant.id;
+        const isSelf = participant.userId === currentParticipant.userId;
+        const isPinned = pinnedId === participant.userId;
 
         // Prefer local overrides when present
         const micOn = participant.localSettings?.micOn ?? participant.micOn;
@@ -101,8 +101,8 @@ export default function ParticipantsList({ participants }: Props) {
 
         return (
           <li
-            key={participant.id}
-            data-testid={`participant-row-${participant.id}`}
+            key={participant.userId}
+            data-testid={`participant-row-${participant.userId}`}
             className={cn(
               "group flex items-center justify-between gap-2",
               "rounded-2xl px-2 py-2",
@@ -151,7 +151,7 @@ export default function ParticipantsList({ participants }: Props) {
               {/* Inline controls — md and up */}
               <div className="hidden md:flex items-center gap-0.5">
                 <Button
-                  data-testid={`people-mic-btn-${participant.id}`}
+                  data-testid={`people-mic-btn-${participant.userId}`}
                   variant="ghost"
                   size="icon"
                   onClick={() => handleClick("mic", participant)}
@@ -171,7 +171,7 @@ export default function ParticipantsList({ participants }: Props) {
                 </Button>
 
                 <Button
-                  data-testid={`people-camera-btn-${participant.id}`}
+                  data-testid={`people-camera-btn-${participant.userId}`}
                   variant="ghost"
                   size="icon"
                   onClick={() => handleClick("camera", participant)}
@@ -191,10 +191,10 @@ export default function ParticipantsList({ participants }: Props) {
                 </Button>
 
                 <Button
-                  data-testid={`people-pin-btn-${participant.id}`}
+                  data-testid={`people-pin-btn-${participant.userId}`}
                   variant="ghost"
                   size="icon"
-                  onClick={() => togglePin(participant.id)}
+                  onClick={() => togglePin(participant.userId)}
                   aria-label={
                     isPinned ? "Unpin participant" : "Pin participant"
                   }
@@ -218,7 +218,7 @@ export default function ParticipantsList({ participants }: Props) {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
-                      data-testid={`people-more-btn-${participant.id}`}
+                      data-testid={`people-more-btn-${participant.userId}`}
                       variant="ghost"
                       size="icon"
                       aria-label={`More options for ${participant.username}`}
@@ -231,7 +231,7 @@ export default function ParticipantsList({ participants }: Props) {
                   <DropdownMenuContent
                     align="end"
                     sideOffset={6}
-                    data-testid={`people-more-menu-${participant.id}`}
+                    data-testid={`people-more-menu-${participant.userId}`}
                     className={cn(
                       "min-w-[200px] rounded-2xl p-1",
                       "bg-[#111317]/95 backdrop-blur-xl",
@@ -240,7 +240,7 @@ export default function ParticipantsList({ participants }: Props) {
                     )}
                   >
                     <DropdownMenuItem
-                      data-testid={`people-mic-menu-${participant.id}`}
+                      data-testid={`people-mic-menu-${participant.userId}`}
                       onSelect={(e) => {
                         e.preventDefault();
                         handleClick("mic", participant);
@@ -261,7 +261,7 @@ export default function ParticipantsList({ participants }: Props) {
                     </DropdownMenuItem>
 
                     <DropdownMenuItem
-                      data-testid={`people-camera-menu-${participant.id}`}
+                      data-testid={`people-camera-menu-${participant.userId}`}
                       onSelect={(e) => {
                         e.preventDefault();
                         handleClick("camera", participant);
@@ -286,10 +286,10 @@ export default function ParticipantsList({ participants }: Props) {
                     <DropdownMenuSeparator className="my-1 bg-white/10" />
 
                     <DropdownMenuItem
-                      data-testid={`people-pin-menu-${participant.id}`}
+                      data-testid={`people-pin-menu-${participant.userId}`}
                       onSelect={(e) => {
                         e.preventDefault();
-                        togglePin(participant.id);
+                        togglePin(participant.userId);
                       }}
                       className={cn(
                         "rounded-xl px-3 py-2 gap-2 text-sm cursor-pointer",

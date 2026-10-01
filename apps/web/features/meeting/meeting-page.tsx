@@ -4,14 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useParams, useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
-
 import { useMeeting } from "@/store/meeting";
 import {
   closeWsConnection,
   setWsConnection,
 } from "@/lib/meeting/socket-manager";
 import { signaling } from "@/lib/meeting/signaling";
-
 import MeetingHeader from "./components/header/meeting-header";
 import VideoGrid from "./components/video/video-grid";
 import ReactionsOverlay from "./components/video/reactions-overlay";
@@ -19,7 +17,6 @@ import Filmstrip from "./components/video/filmstrip";
 import ChatPanel from "./components/panels/chats/chat-panel";
 import ParticipantsPanel from "./components/panels/participants/participant-panel";
 import ControlBar from "./components/control-bar/control-bar";
-
 import type { Participant } from "@repo/types";
 import { useMeetingMedia } from "@/store/meeting-media";
 import { authClient } from "@/lib/auth-client";
@@ -80,7 +77,7 @@ export default function MeetingPage() {
   }, [currentParticipant, otherParticipants]);
 
   const pinned = useMemo(
-    () => participants.find((p) => p.id === pinnedId) ?? null,
+    () => participants.find((p) => p.userId === pinnedId) ?? null,
     [participants, pinnedId],
   );
 
@@ -105,7 +102,7 @@ export default function MeetingPage() {
     bootstrappedRef.current = true;
 
     setCurrentParticipant({
-      id: user.id,
+      userId: user.id,
       username: user.name,
       avatar: user.image,
       meetingId,
@@ -115,6 +112,8 @@ export default function MeetingPage() {
       micOn: false,
       cameraOn: false,
       handRaised: false,
+      isSelf: false, // Check this out later
+      speaking: false,
     });
 
     const ws = setWsConnection(user.id, meetingId, sessionToken);
@@ -155,11 +154,13 @@ export default function MeetingPage() {
   useEffect(() => {
     const prev = prevJoiningIdsRef.current;
     for (const p of joiningParticipants) {
-      if (!prev.has(p.id)) {
+      if (!prev.has(p.userId)) {
         toast.success(`${p.username} wants to join the meeting`);
       }
     }
-    prevJoiningIdsRef.current = new Set(joiningParticipants.map((p) => p.id));
+    prevJoiningIdsRef.current = new Set(
+      joiningParticipants.map((p) => p.userId),
+    );
   }, [joiningParticipants]);
 
   // Waiting-for-host card (debounced entry, hides on join)
