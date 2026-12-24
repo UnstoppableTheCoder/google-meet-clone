@@ -36,8 +36,13 @@ export default function VideoGrid({
   registerVideoRef,
   unregisterVideoRef,
 }: any) {
-  const otherParticipants = useMeeting((state) => state.otherParticipants);
-  const currentParticipant = useMeeting((state) => state.currentParticipant);
+  const currentParticipantId = useMeeting(
+    (state) => state.currentParticipant?.userId ?? null,
+  );
+  const otherParticipantIds = useMeeting((state) =>
+    state.otherParticipants.map((p) => p.userId).join("|"),
+  );
+  const pinnedId = pinned?.id ?? null;
 
   const localStream = useMeetingMedia((s) => s.localStream);
   const screenStream = useMeetingMedia((s) => s.screenStream);
@@ -49,48 +54,48 @@ export default function VideoGrid({
     createLocalStream();
   }, []);
 
-  // Assign local stream whenever it becomes available or the video element changes
+  // Assign local camera or screen-share stream
   useEffect(() => {
-    if (!currentParticipant || !localStream) return;
+    if (!currentParticipantId) return;
 
-    const elements = videoRefs.current[currentParticipant.userId];
-    if (!elements) return;
-
-    elements.forEach((video: HTMLVideoElement) => {
-      video.muted = true;
-      video.srcObject = localStream;
-    });
-  }, [currentParticipant, localStream, pinned]);
-
-  // Swap between camera and screen share
-  useEffect(() => {
-    if (!currentParticipant) return;
-
-    const elements = videoRefs.current[currentParticipant.userId];
+    const elements = videoRefs.current[currentParticipantId];
     if (!elements) return;
 
     const stream = screenShare && screenStream ? screenStream : localStream;
+
     if (!stream) return;
 
     elements.forEach((video: HTMLVideoElement) => {
-      video.srcObject = stream;
+      video.muted = true;
+
+      // Avoid reassigning the same stream.
+      if (video.srcObject !== stream) {
+        video.srcObject = stream;
+      }
     });
-  }, [screenShare, screenStream, localStream, currentParticipant, pinned]);
+  }, [currentParticipantId, localStream, screenStream, screenShare, pinnedId]);
 
   // Remote Streams assignments
   useEffect(() => {
-    otherParticipants.forEach((participant: Participant) => {
-      const elements = videoRefs.current[participant.userId];
-      const remoteStream = getRemoteStream(participant.userId);
+    const participantIds = otherParticipantIds
+      ? otherParticipantIds.split("|")
+      : [];
 
-      console.log("Remote Streams: ", remoteStream);
+    participantIds.forEach((participantId) => {
+      const elements = videoRefs.current[participantId];
+      const remoteStream = getRemoteStream(participantId);
+
       if (!remoteStream || !elements) return;
-      elements.forEach((e: HTMLVideoElement) => {
-        e.muted = false;
-        e.srcObject = remoteStream;
+
+      elements.forEach((video: HTMLVideoElement) => {
+        video.muted = false;
+
+        if (video.srcObject !== remoteStream) {
+          video.srcObject = remoteStream;
+        }
       });
     });
-  }, [otherParticipants, remoteStreamVersion, pinned]);
+  }, [otherParticipantIds, remoteStreamVersion, pinnedId]);
 
   if (pinned) {
     const others = participants.filter((p: any) => p.userId !== pinned.id);

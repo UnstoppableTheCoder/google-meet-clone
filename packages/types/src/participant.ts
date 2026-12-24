@@ -4,17 +4,23 @@ export interface Participant {
   avatar: string;
   meetingId: string;
   meetingTitle: string;
+
   isHost: boolean;
   isSelf: boolean;
+
+  // Actual Participant Media State
   micOn: boolean;
   cameraOn: boolean;
+
   handRaised: boolean;
   hasJoinedMeeting: boolean;
   speaking: boolean;
+
   hue?: number;
   initials?: string;
-  localSettings?: {
-    micOn?: boolean;
-    cameraOn?: boolean;
-  };
+}
+
+export interface LocalParticipantSettings {
+  cameraOn?: boolean;
+  micOn?: boolean;
 }

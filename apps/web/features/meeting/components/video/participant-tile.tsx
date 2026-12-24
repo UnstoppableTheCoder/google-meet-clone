@@ -1,4 +1,4 @@
-import { RefObject, useRef } from "react";
+import { RefObject, useCallback, useRef } from "react";
 import { MicOff, Mic, Pin, PinOff, Hand, VideoOff } from "lucide-react";
 import { cn } from "@repo/ui/lib/utils";
 import { Participant } from "@repo/types";
@@ -40,11 +40,18 @@ export default function ParticipantTile({
 }: Props) {
   const pinnedId = useMeeting((state) => state.pinnedId);
   const setPinnedId = useMeeting((state) => state.setPinnedId);
-  const screenShare = useMeetingMedia((state) => state.screenShare);
-  const currentParticipant = useMeeting((state) => state.currentParticipant);
+  const isLocal = participant.isSelf;
+  const screenShare = useMeetingMedia((state) =>
+    isLocal ? state.screenShare : false,
+  );
+  const cameraOn = useMeeting((state) =>
+    isLocal
+      ? state.currentParticipant?.cameraOn
+      : state.localParticipantSettings[participant.userId]?.cameraOn,
+  );
 
-  const togglePin = (id: string) => {
-    setPinnedId(id === pinnedId ? null : id);
+  const togglePin = () => {
+    setPinnedId(pinned ? null : participant.userId);
   };
 
   const nameSize =
@@ -58,25 +65,30 @@ export default function ParticipantTile({
 
   const previousVideoRef = useRef<HTMLVideoElement | null>(null);
 
-  const setVideoRef = (element: HTMLVideoElement | null) => {
-    if (previousVideoRef.current) {
-      unregisterVideoRef(participant.userId, previousVideoRef.current);
-    }
-    if (element) {
-      registerVideoRef(participant.userId, element);
-    }
-    previousVideoRef.current = element;
-  };
+  const setVideoRef = useCallback(
+    (element: HTMLVideoElement | null) => {
+      const previousElement = previousVideoRef.current;
 
-  const isLocal = participant.userId === currentParticipant?.userId;
+      if (previousElement && previousElement !== element) {
+        unregisterVideoRef(participant.userId, previousElement);
+      }
+
+      if (element && previousElement !== element) {
+        registerVideoRef(participant.userId, element);
+      }
+
+      previousVideoRef.current = element;
+    },
+    [participant.userId, registerVideoRef, unregisterVideoRef],
+  );
 
   // Whether the camera feed should be visually displayed.
   // NOTE: the <video> element is ALWAYS rendered (below) so the ref is always
   // registered — even for audio-only participants. This flag only toggles
   // visibility, not mount/unmount.
   const showCameraFeed = isLocal
-    ? screenShare || Boolean(currentParticipant?.cameraOn)
-    : Boolean(participant.cameraOn);
+    ? screenShare || Boolean(cameraOn)
+    : (cameraOn ?? Boolean(participant.cameraOn));
 
   // Constrain the participant hue to a blue family (200–240°) so every tile
   // stays on-brand with the dark glassy blue-500 accent aesthetic while still
@@ -216,7 +228,7 @@ export default function ParticipantTile({
             data-testid={`pin-btn-${participant.userId}`}
             onClick={(e) => {
               e.stopPropagation();
-              togglePin(participant.userId);
+              togglePin();
             }}
             aria-label={pinned ? "Unpin participant" : "Pin participant"}
             aria-pressed={pinned}

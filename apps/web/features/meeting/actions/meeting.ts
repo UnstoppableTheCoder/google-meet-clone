@@ -5,22 +5,31 @@ import { prisma } from "@repo/db";
 interface MeetingPayloadType {
   title: string;
   hostId: string;
-  startTime?: Date;
-  endTime?: Date;
 }
 
 export const getRecentMeetings = async (userId: string) => {
   try {
-    const meetingsHistory = await prisma.meeting.findMany({
+    const meetingParticipants = await prisma.meetingParticipant.findMany({
       where: {
-        participants: {
-          some: { userId },
-        },
+        userId
+      },
+      include: {
+        meeting: true
       },
       orderBy: {
-        endTime: "desc",
+        leftAt: "desc",
       },
     });
+
+    const meetingsHistory = meetingParticipants.map(participant => {
+      return {
+        id: participant.id, // Unique ID
+        meetingId: participant.meetingId,
+        meetingTitle: participant.meeting.title,
+        joinedAt: participant.joinedAt,
+        leftAt: participant.leftAt
+      }
+    })
 
     return {
       success: true,
@@ -208,12 +217,13 @@ export const saveEndMeeting = async (userId: string, meetingId: string) => {
 
 export const getMeetingsStatus = async (userId: string) => {
   try {
-    const meetingsList = await prisma.meeting.findMany({
+    const meetingParticipants = await prisma.meetingParticipant.findMany({
       where: {
-        participants: {
-          some: { userId },
-        },
+        userId
       },
+      include: {
+        meeting: true
+      }
     });
 
     const meetingsInfo = {
@@ -222,15 +232,15 @@ export const getMeetingsStatus = async (userId: string) => {
       totalSpentTimeInSec: 0,
     };
 
-    meetingsList.forEach((meeting) => {
-      if (meeting.startTime && meeting.endTime) {
+    meetingParticipants.forEach((participant) => {
+      if (participant.joinedAt && participant.leftAt) {
         const timeSpentInSec =
-          (meeting.endTime.getTime() - meeting.startTime.getTime()) / 1000;
+          (participant.leftAt.getTime() - participant.joinedAt.getTime()) / 1000;
 
         meetingsInfo.totalSpentTimeInSec += timeSpentInSec;
       }
 
-      if (meeting.hostId === userId) {
+      if (participant.meeting.hostId === userId) {
         meetingsInfo.hostedMeetings += 1;
       } else {
         meetingsInfo.joinedMeetings += 1;

@@ -195,6 +195,7 @@ export default function MeetingPage() {
   const registerVideoRef = useCallback(
     (participantId: string, element: HTMLVideoElement) => {
       const map = videoRefs.current;
+
       if (!map[participantId]) map[participantId] = new Set();
       map[participantId].add(element);
     },
@@ -279,7 +280,6 @@ export default function MeetingPage() {
         showFilmstrip={showFilmstrip}
         onToggleFilmstrip={toggleFilmstrip}
       />
-
       <div className="relative z-10 flex flex-1 min-h-0">
         <main className="relative flex-1 min-w-0 flex flex-col">
           <VideoGrid

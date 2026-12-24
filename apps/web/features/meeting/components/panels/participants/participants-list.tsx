@@ -30,11 +30,11 @@ export default function ParticipantsList({ participants }: Props) {
   const currentParticipant = useMeeting((state) => state.currentParticipant);
   const setMicOn = useMeeting((state) => state.setCurrentParticipantMic);
   const setCameraOn = useMeeting((state) => state.setCurrentParticipantCamera);
-  const setOtherParticipantLocalCamera = useMeeting(
-    (state) => state.setOtherParticipantLocalCamera,
+  const localParticipantSettings = useMeeting(
+    (state) => state.localParticipantSettings,
   );
-  const setOtherParticipantLocalMic = useMeeting(
-    (state) => state.setOtherParticipantLocalMic,
+  const setLocalParticipantSettings = useMeeting(
+    (state) => state.setLocalParticipantSettings,
   );
   const pinnedId = useMeeting((state) => state.pinnedId);
   const setPinnedId = useMeeting((state) => state.setPinnedId);
@@ -46,7 +46,8 @@ export default function ParticipantsList({ participants }: Props) {
   };
 
   const handleClick = (type: "mic" | "camera", participant: Participant) => {
-    const { localSettings, micOn, cameraOn, userId } = participant;
+    const { micOn, cameraOn, userId } = participant;
+    const localSettings = localParticipantSettings[participant.userId];
     const isSelf = participant.userId === currentParticipant.userId;
 
     if (isSelf) {
@@ -61,9 +62,13 @@ export default function ParticipantsList({ participants }: Props) {
       }
     } else {
       if (type === "mic") {
-        setOtherParticipantLocalMic(!localSettings?.micOn, userId);
+        setLocalParticipantSettings(userId, {
+          micOn: !localSettings?.micOn,
+        });
       } else {
-        setOtherParticipantLocalCamera(!localSettings?.cameraOn, userId);
+        setLocalParticipantSettings(userId, {
+          cameraOn: !localSettings?.cameraOn,
+        });
       }
     }
   };
@@ -95,9 +100,12 @@ export default function ParticipantsList({ participants }: Props) {
         const isPinned = pinnedId === participant.userId;
 
         // Prefer local overrides when present
-        const micOn = participant.localSettings?.micOn ?? participant.micOn;
+        const micOn =
+          localParticipantSettings[participant.userId]?.micOn ??
+          participant.micOn;
         const cameraOn =
-          participant.localSettings?.cameraOn ?? participant.cameraOn;
+          localParticipantSettings[participant.userId]?.cameraOn ??
+          participant.cameraOn;
 
         return (
           <li

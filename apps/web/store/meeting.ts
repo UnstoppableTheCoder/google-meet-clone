@@ -1,6 +1,5 @@
 import { create } from "zustand";
 import { Actions, State } from "./types/meeting";
-import { Participant, MediaOnPayload, ActivePanel } from "@repo/types";
 import { devtools } from "zustand/middleware";
 
 export const useMeeting = create<State & Actions>()(
@@ -11,16 +10,16 @@ export const useMeeting = create<State & Actions>()(
     newlyJoinedParticipant: null,
     joiningParticipants: [],
     leftParticipant: null,
+    localParticipantSettings: {},
     activePanel: "none",
     isEnded: false,
     pinnedId: null,
 
-    setCurrentParticipant: (currentParticipant: Participant) =>
-      set({ currentParticipant }),
+    setCurrentParticipant: (currentParticipant) => set({ currentParticipant }),
 
-    setHost: (host: Participant) => set({ currentParticipant: host }),
+    setHost: (host) => set({ currentParticipant: host }),
 
-    setOtherParticipants: (otherParticipants: Participant[]) =>
+    setOtherParticipants: (otherParticipants) =>
       set((state) => {
         const existingIds = new Set(
           state.otherParticipants.map((participant) => participant.userId),
@@ -38,12 +37,12 @@ export const useMeeting = create<State & Actions>()(
 
     resetOtherParticipants: () => set({ otherParticipants: [] }),
 
-    addNewParticipant: (newParticipant: Participant) =>
+    addNewParticipant: (newParticipant) =>
       set((state) => ({
         otherParticipants: [...state.otherParticipants, newParticipant],
       })),
 
-    removeLeftParticipant: (leftParticipantId: string) =>
+    removeLeftParticipant: (leftParticipantId) =>
       set((state) => {
         return {
           otherParticipants: state.otherParticipants.filter(
@@ -52,7 +51,7 @@ export const useMeeting = create<State & Actions>()(
         };
       }),
 
-    setLeftParticipant: (leftParticipant: Participant | null) => {
+    setLeftParticipant: (leftParticipant) => {
       if (!leftParticipant) return;
 
       set({ leftParticipant });
@@ -61,16 +60,16 @@ export const useMeeting = create<State & Actions>()(
       }));
     },
 
-    setNewlyJoinedParticipant: (newlyJoinedParticipant: Participant) =>
+    setNewlyJoinedParticipant: (newlyJoinedParticipant) =>
       set({ newlyJoinedParticipant }),
 
-    setJoiningParticipants: (joiningParticipant: Participant) => {
+    setJoiningParticipants: (joiningParticipant) => {
       set((state) => ({
         joiningParticipants: [...state.joiningParticipants, joiningParticipant],
       }));
     },
 
-    removeJoiningParticipant: (id: string) =>
+    removeJoiningParticipant: (id) =>
       set((state) => ({
         joiningParticipants: state.joiningParticipants.filter(
           (participant) => participant.userId !== id,
@@ -79,57 +78,35 @@ export const useMeeting = create<State & Actions>()(
 
     resetJoiningParticipants: () => set({ joiningParticipants: [] }),
 
-    setActivePanel: (activePanel: ActivePanel) => set({ activePanel }),
+    setActivePanel: (activePanel) => set({ activePanel }),
 
-    setOtherParticipantLocalCamera: (
-      cameraOn: boolean,
-      participantId: string,
-    ) =>
+    setLocalParticipantSettings: (participantId, settings) =>
+      set((state) => ({
+        localParticipantSettings: {
+          ...state.localParticipantSettings,
+
+          [participantId]: {
+            ...state.localParticipantSettings[participantId],
+            ...settings,
+          },
+        },
+      })),
+
+    setOtherParticipantHandRaise: (handRaised, handRaiserId) =>
       set((state) => ({
         otherParticipants: state.otherParticipants.map((participant) =>
-          participant.userId === participantId
-            ? {
-                ...participant,
-                localSettings: { ...participant.localSettings, cameraOn },
-              }
+          participant.userId === handRaiserId
+            ? { ...participant, handRaised }
             : participant,
         ),
       })),
-
-    setOtherParticipantLocalMic: (micOn: boolean, participantId: string) =>
-      set((state) => {
-        return {
-          otherParticipants: state.otherParticipants.map((participant) =>
-            participant.userId === participantId
-              ? {
-                  ...participant,
-                  localSettings: { ...participant.localSettings, micOn },
-                }
-              : participant,
-          ),
-        };
-      }),
-
-    setOtherParticipantHandRaise: (handRaised: boolean, handRaiserId: string) =>
-      set((state) => {
-        const otherParticipants = state.otherParticipants;
-
-        const participant = otherParticipants.find(
-          (p) => p.userId === handRaiserId,
-        );
-        if (!participant) return { otherParticipants };
-
-        participant.handRaised = handRaised;
-
-        return { otherParticipants: [...otherParticipants] };
-      }),
 
     setOtherParticipantRemoteMediaOn: ({
       micOn,
       cameraOn,
       participantId,
       meetingId,
-    }: MediaOnPayload) =>
+    }) =>
       set((state) => ({
         otherParticipants: state.otherParticipants.map((participant) =>
           participant.userId === participantId
@@ -138,33 +115,51 @@ export const useMeeting = create<State & Actions>()(
         ),
       })),
 
-    setCurrentParticipantCamera: (cameraOn: boolean) =>
+    setCurrentParticipantCamera: (cameraOn) =>
       set((state) => {
         const currentParticipant = state.currentParticipant;
 
+        if (!currentParticipant) return {};
+
         return {
           currentParticipant: {
-            ...currentParticipant!,
+            ...currentParticipant,
             cameraOn,
-            localSettings: { ...currentParticipant?.localSettings, cameraOn },
+          },
+
+          localParticipantSettings: {
+            ...state.localParticipantSettings,
+            [currentParticipant.userId]: {
+              ...state.localParticipantSettings[currentParticipant.userId],
+              cameraOn,
+            },
           },
         };
       }),
 
-    setCurrentParticipantMic: (micOn: boolean) =>
+    setCurrentParticipantMic: (micOn) =>
       set((state) => {
         const currentParticipant = state.currentParticipant;
 
+        if (!currentParticipant) return {};
+
         return {
           currentParticipant: {
-            ...currentParticipant!,
+            ...currentParticipant,
             micOn,
-            localSettings: { ...currentParticipant?.localSettings, micOn },
+          },
+
+          localParticipantSettings: {
+            ...state.localParticipantSettings,
+            [currentParticipant.userId]: {
+              ...state.localParticipantSettings[currentParticipant.userId],
+              micOn,
+            },
           },
         };
       }),
 
-    setCurrentParticipantHandRaise: (handRaised: boolean) =>
+    setCurrentParticipantHandRaise: (handRaised) =>
       set((state) =>
         state.currentParticipant
           ? {
@@ -176,9 +171,9 @@ export const useMeeting = create<State & Actions>()(
           : {},
       ),
 
-    setIsEnded: (isEnded: boolean) => set({ isEnded }),
+    setIsEnded: (isEnded) => set({ isEnded }),
 
-    setPinnedId: (pinnedId: string | null) => set({ pinnedId }),
+    setPinnedId: (pinnedId) => set({ pinnedId }),
 
     resetMeeting: () => {
       set({
@@ -188,8 +183,10 @@ export const useMeeting = create<State & Actions>()(
         newlyJoinedParticipant: null,
         joiningParticipants: [],
         leftParticipant: null,
+        localParticipantSettings: {},
         activePanel: "none",
         isEnded: false,
+        pinnedId: null,
       });
     },
   })),

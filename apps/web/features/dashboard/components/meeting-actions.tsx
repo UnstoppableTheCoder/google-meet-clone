@@ -42,7 +42,6 @@ export default function MeetingActions() {
       const result = await createMeeting({
         title: "Meet",
         hostId: userId,
-        startTime: new Date(),
       });
 
       if (!result.success || !result.meeting) {
@@ -60,7 +59,7 @@ export default function MeetingActions() {
   };
 
   return (
-    <div className="w-full" data-testid="join-meeting-row">
+    <div className="w-full p-4 sm:p-6" data-testid="join-meeting-row">
       <div className="flex flex-col items-center gap-3 md:flex-row md:items-center">
         {/* Primary CTA */}
         <Button

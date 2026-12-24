@@ -1,4 +1,9 @@
-import { Participant, MediaOnPayload, ActivePanel } from "@repo/types";
+import {
+  Participant,
+  MediaOnPayload,
+  ActivePanel,
+  LocalParticipantSettings,
+} from "@repo/types";
 
 export interface State {
   currentParticipant: Participant | null;
@@ -7,6 +12,10 @@ export interface State {
   newlyJoinedParticipant: Participant | null;
   joiningParticipants: Participant[];
   leftParticipant: Participant | null;
+
+  // Local-only settings, indexed by participant ID
+  localParticipantSettings: Record<string, LocalParticipantSettings>;
+
   activePanel: ActivePanel;
   isEnded: boolean;
   pinnedId: string | null;
@@ -25,11 +34,11 @@ export interface Actions {
   removeJoiningParticipant: (id: string) => void;
   resetJoiningParticipants: () => void;
   setActivePanel: (activePanel: ActivePanel) => void;
-  setOtherParticipantLocalCamera: (
-    cameraOn: boolean,
+
+  setLocalParticipantSettings: (
     participantId: string,
+    settings: Partial<LocalParticipantSettings>,
   ) => void;
-  setOtherParticipantLocalMic: (micOn: boolean, participantId: string) => void;
   setOtherParticipantHandRaise: (
     handRaised: boolean,
     handRaiserId: string,

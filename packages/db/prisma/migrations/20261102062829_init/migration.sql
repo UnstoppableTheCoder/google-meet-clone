@@ -19,8 +19,6 @@ CREATE TABLE "Meeting" (
     "id" TEXT NOT NULL,
     "title" TEXT NOT NULL,
     "hostId" TEXT NOT NULL,
-    "startTime" TIMESTAMP(3),
-    "endTime" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -41,7 +39,6 @@ CREATE TABLE "MeetingParticipant" (
 -- CreateTable
 CREATE TABLE "ChatMessage" (
     "id" TEXT NOT NULL,
-    "clientMessageId" TEXT NOT NULL,
     "type" "ChatMessageType" NOT NULL,
     "senderId" TEXT NOT NULL,
     "recipientId" TEXT,
@@ -125,9 +122,6 @@ CREATE INDEX "MeetingParticipant_userId_idx" ON "MeetingParticipant"("userId");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "MeetingParticipant_meetingId_userId_key" ON "MeetingParticipant"("meetingId", "userId");
-
--- CreateIndex
-CREATE UNIQUE INDEX "ChatMessage_clientMessageId_key" ON "ChatMessage"("clientMessageId");
 
 -- CreateIndex
 CREATE INDEX "ChatMessage_meetingId_createdAt_idx" ON "ChatMessage"("meetingId", "createdAt");

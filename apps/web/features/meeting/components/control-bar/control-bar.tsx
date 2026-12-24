@@ -183,7 +183,6 @@ export default function ControlBar({
         );
         break;
       }
-
       case "emoji": {
         if (reaction) {
           sendReaction(reaction);
@@ -196,7 +195,6 @@ export default function ControlBar({
         }
         break;
       }
-
       case "chats": {
         setActivePanel(activePanel === "chats" ? "none" : "chats");
         break;
@@ -469,6 +467,7 @@ export default function ControlBar({
           </div>
         </div>
       </TooltipProvider>
+      
       <EndMeetingModal open={endMeetingOpen} onOpenChange={setEndMeetingOpen} />
     </>
   );

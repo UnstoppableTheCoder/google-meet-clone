@@ -54,19 +54,20 @@ export function handleInformOthersAboutNewParticipant({
   const addNewParticipant = useMeeting.getState().addNewParticipant;
   const setNewlyJoinedParticipant =
     useMeeting.getState().setNewlyJoinedParticipant;
+  const setLocalParticipantSettings =
+    useMeeting.getState().setLocalParticipantSettings;
 
   const participant: Participant = {
     ...newParticipant,
     hasJoinedMeeting: true,
-    localSettings: {
-      micOn: true,
-      cameraOn: true,
-    },
   };
 
   addNewParticipant(participant);
   setNewlyJoinedParticipant(participant);
-
+  setLocalParticipantSettings(participant.userId, {
+    micOn: true,
+    cameraOn: true,
+  });
   createPeerConnection(newParticipant.userId);
 }
 
@@ -81,25 +82,33 @@ export function handleInformNewParticipantAboutOthers({
 
   const setOtherParticipants = useMeeting.getState().setOtherParticipants;
   const setCurrentParticipant = useMeeting.getState().setCurrentParticipant;
+  const setLocalParticipantSettings =
+    useMeeting.getState().setLocalParticipantSettings;
 
   setCurrentParticipant({
     ...newParticipant,
-    localSettings: {
-      micOn: newParticipant.micOn,
-      cameraOn: newParticipant.cameraOn,
-    },
     hasJoinedMeeting: true,
   });
 
   const participants = otherParticipants.map((participant) => ({
     ...participant,
     hasJoinedMeeting: true,
-    localSettings: {
-      micOn: true,
-      cameraOn: true,
-    },
   }));
   setOtherParticipants(participants);
+
+  // Set Local Settings for newParticipant
+  setLocalParticipantSettings(newParticipant.userId, {
+    cameraOn: newParticipant.cameraOn,
+    micOn: newParticipant.micOn,
+  });
+
+  // Set Local Settings for otherParticipants
+  participants.forEach((p) => {
+    setLocalParticipantSettings(p.userId, {
+      cameraOn: true,
+      micOn: true,
+    });
+  });
 
   // Create Peer Connections for other participants
   otherParticipants.forEach((participant) => {

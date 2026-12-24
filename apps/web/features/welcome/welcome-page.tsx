@@ -8,7 +8,6 @@ import { toast } from "sonner";
 import JoinMeeting from "@/features/shared/join-meeting";
 import { Button } from "@repo/ui/components/button";
 import { authClient } from "@/lib/auth-client";
-import { v4 as uuidv4 } from "uuid";
 import { createMeeting } from "../meeting/actions/meeting";
 
 export default function WelcomePage() {
@@ -36,7 +35,6 @@ export default function WelcomePage() {
       const result = await createMeeting({
         title: "Meet",
         hostId: userId,
-        startTime: new Date(),
       });
 
       if (!result.success || !result.meeting) {
