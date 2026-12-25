@@ -4,6 +4,8 @@ import { cn } from "@repo/ui/lib/utils";
 import { Participant } from "@repo/types";
 import { useMeeting } from "@/store/meeting";
 import { useMeetingMedia } from "@/store/meeting-media";
+import { getInitials } from "@/utils/get-initials";
+import Image from "next/image";
 
 function SpeakingBars() {
   return (
@@ -135,37 +137,50 @@ export default function ParticipantTile({
       {/* Avatar / initials layer — shown when camera is off */}
       {!showCameraFeed && (
         <div className="absolute inset-0 flex items-center justify-center">
-          {participant.avatar ? (
-            <img
-              src={participant.avatar}
-              alt={participant.username}
-              className={cn(
-                "rounded-full object-cover ring-1 ring-white/10",
-                size === "lg"
-                  ? "w-24 h-24 md:w-32 md:h-32"
-                  : size === "sm"
-                    ? "w-8 h-8"
-                    : "w-14 h-14 md:w-20 md:h-20",
-              )}
-            />
-          ) : (
-            <div
-              className={cn(
-                "rounded-full flex items-center justify-center font-semibold text-white ring-1 ring-white/10",
-                size === "lg"
-                  ? "w-24 h-24 md:w-32 md:h-32 text-3xl md:text-4xl"
-                  : size === "sm"
-                    ? "w-8 h-8 text-[10px]"
-                    : "w-14 h-14 md:w-20 md:h-20 text-lg md:text-2xl",
-              )}
-              style={{
-                // Blue-family initials avatar
-                background: `linear-gradient(135deg, hsl(${primaryHue} 70% 48%), hsl(${secondaryHue} 70% 32%))`,
-              }}
-            >
-              {participant.initials}
-            </div>
-          )}
+          <div
+            className={cn(
+              "relative shrink-0 aspect-square rounded-full overflow-hidden",
+              "bg-slate-800 ring-2 ring-white/15 shadow-xl shadow-black/30",
+              size === "lg"
+                ? "size-26 md:size-34"
+                : size === "sm"
+                  ? "w-8 h-8"
+                  : "size-14 md:size-20",
+            )}
+            style={{
+              background: `linear-gradient(135deg, hsl(${primaryHue} 70% 48%), hsl(${secondaryHue} 70% 32%))`,
+            }}
+          >
+            {participant.avatar ? (
+              <Image
+                src={participant.avatar}
+                alt={`${participant.username} avatar`}
+                fill
+                sizes={
+                  size === "lg"
+                    ? "(min-width: 78px) 128px, 96px"
+                    : size === "sm"
+                      ? "32px"
+                      : "(min-width: 768px) 80px, 56px"
+                }
+                className="object-cover transition-transform duration-300 group-hover:scale-105"
+              />
+            ) : (
+              <div
+                className={cn(
+                  "absolute inset-0 flex items-center justify-center",
+                  "font-semibold text-white select-none",
+                  size === "lg"
+                    ? "text-3xl md:text-4xl"
+                    : size === "sm"
+                      ? "text-[10px]"
+                      : "text-lg md:text-2xl",
+                )}
+              >
+                {getInitials(participant.username)}
+              </div>
+            )}
+          </div>
         </div>
       )}
 

@@ -1,5 +1,3 @@
-# Fix the flickering effect when hands on
-
 # Make the message UI better
 
 # Add video full screen option
