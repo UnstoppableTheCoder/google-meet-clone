@@ -3,191 +3,306 @@ import { Actions, State } from "./types/meeting";
 import { devtools } from "zustand/middleware";
 
 export const useMeeting = create<State & Actions>()(
-  devtools((set) => ({
-    currentParticipant: null,
-    otherParticipants: [],
-    leftParticipants: [],
-    newlyJoinedParticipant: null,
-    joiningParticipants: [],
-    leftParticipant: null,
-    localParticipantSettings: {},
-    activePanel: "none",
-    isEnded: false,
-    pinnedId: null,
+  devtools(
+    (set) => ({
+      currentParticipant: null,
+      otherParticipants: [],
+      newlyJoinedParticipant: null,
+      leftParticipant: null,
+      joiningParticipants: [],
+      disconnectedParticipant: null,
+      disconnectedParticipants: [],
 
-    setCurrentParticipant: (currentParticipant) => set({ currentParticipant }),
+      localParticipantSettings: {},
+      activePanel: "none",
+      isEnded: false,
+      pinnedId: null,
 
-    setHost: (host) => set({ currentParticipant: host }),
+      setCurrentParticipant: (currentParticipant) =>
+        set({ currentParticipant }, false, "/meeting/setCurrentParticipant"),
 
-    setOtherParticipants: (otherParticipants) =>
-      set((state) => {
-        const existingIds = new Set(
-          state.otherParticipants.map((participant) => participant.userId),
-        );
+      setHost: (host) =>
+        set({ currentParticipant: host }, false, "/meeting/setHost"),
 
-        return {
-          otherParticipants: [
-            ...state.otherParticipants,
-            ...otherParticipants.filter(
-              (participant) => !existingIds.has(participant.userId),
+      setOtherParticipants: (otherParticipants) =>
+        set(
+          (state) => {
+            const existingIds = new Set(
+              state.otherParticipants.map((participant) => participant.userId),
+            );
+
+            return {
+              otherParticipants: [
+                ...state.otherParticipants,
+                ...otherParticipants.filter(
+                  (participant) => !existingIds.has(participant.userId),
+                ),
+              ],
+            };
+          },
+          false,
+          "/meeting/setOtherParticipants",
+        ),
+
+      resetOtherParticipants: () =>
+        set(
+          { otherParticipants: [] },
+          false,
+          "/meeting/resetOtherParticipants",
+        ),
+
+      addNewParticipant: (newParticipant) =>
+        set(
+          (state) => ({
+            otherParticipants: [...state.otherParticipants, newParticipant],
+          }),
+          false,
+          "/meeting/addNewParticipant",
+        ),
+
+      setLeftParticipant: (participant) => {
+        if (!participant) return;
+
+        set(
+          (state) => ({
+            otherParticipants: state.otherParticipants.filter(
+              (p) => p.userId !== participant.userId,
             ),
-          ],
-        };
-      }),
 
-    resetOtherParticipants: () => set({ otherParticipants: [] }),
+            disconnectedParticipants: state.disconnectedParticipants.filter(
+              (p) => p.userId !== participant.userId,
+            ),
 
-    addNewParticipant: (newParticipant) =>
-      set((state) => ({
-        otherParticipants: [...state.otherParticipants, newParticipant],
-      })),
+            leftParticipant: participant,
+          }),
+          false,
+          "/meeting/setLeftParticipant",
+        );
+      },
 
-    removeLeftParticipant: (leftParticipantId) =>
-      set((state) => {
-        return {
-          otherParticipants: state.otherParticipants.filter(
-            (participant) => participant.userId !== leftParticipantId,
-          ),
-        };
-      }),
+      setConnectedParticipant: (participant) => {
+        if (!participant) return;
 
-    setLeftParticipant: (leftParticipant) => {
-      if (!leftParticipant) return;
+        set(
+          (state) => ({
+            disconnectedParticipants: state.disconnectedParticipants.filter(
+              (p) => p.userId !== participant.userId,
+            ),
 
-      set({ leftParticipant });
-      set((state) => ({
-        leftParticipants: [...state.leftParticipants, leftParticipant],
-      }));
-    },
+            otherParticipants: [
+              ...state.otherParticipants.filter(
+                (p) => p.userId !== participant.userId,
+              ),
+              participant,
+            ],
+          }),
+          false,
+          "/meeting/setConnectedParticipant",
+        );
+      },
 
-    setNewlyJoinedParticipant: (newlyJoinedParticipant) =>
-      set({ newlyJoinedParticipant }),
+      setDisconnectedParticipant: (participant) => {
+        if (!participant) return;
 
-    setJoiningParticipants: (joiningParticipant) => {
-      set((state) => ({
-        joiningParticipants: [...state.joiningParticipants, joiningParticipant],
-      }));
-    },
+        set(
+          (state) => ({
+            otherParticipants: state.otherParticipants.filter(
+              (p) => p.userId !== participant.userId,
+            ),
 
-    removeJoiningParticipant: (id) =>
-      set((state) => ({
-        joiningParticipants: state.joiningParticipants.filter(
-          (participant) => participant.userId !== id,
+            disconnectedParticipants: [
+              ...state.disconnectedParticipants.filter(
+                (p) => p.userId !== participant.userId,
+              ),
+              participant,
+            ],
+
+            disconnectedParticipant: participant,
+          }),
+          false,
+          "/meeting/setDisconnectedParticipant",
+        );
+      },
+
+      setNewlyJoinedParticipant: (newlyJoinedParticipant) =>
+        set(
+          { newlyJoinedParticipant },
+          false,
+          "/meeting/setNewlyJoinedParticipant",
         ),
-      })),
 
-    resetJoiningParticipants: () => set({ joiningParticipants: [] }),
-
-    setActivePanel: (activePanel) => set({ activePanel }),
-
-    setLocalParticipantSettings: (participantId, settings) =>
-      set((state) => ({
-        localParticipantSettings: {
-          ...state.localParticipantSettings,
-
-          [participantId]: {
-            ...state.localParticipantSettings[participantId],
-            ...settings,
-          },
-        },
-      })),
-
-    setOtherParticipantHandRaise: (handRaised, handRaiserId) =>
-      set((state) => ({
-        otherParticipants: state.otherParticipants.map((participant) =>
-          participant.userId === handRaiserId
-            ? { ...participant, handRaised }
-            : participant,
+      setJoiningParticipants: (joiningParticipant) =>
+        set(
+          (state) => ({
+            joiningParticipants: [
+              ...state.joiningParticipants,
+              joiningParticipant,
+            ],
+          }),
+          false,
+          "/meeting/setJoiningParticipants",
         ),
-      })),
 
-    setOtherParticipantRemoteMediaOn: ({
-      micOn,
-      cameraOn,
-      participantId,
-      meetingId,
-    }) =>
-      set((state) => ({
-        otherParticipants: state.otherParticipants.map((participant) =>
-          participant.userId === participantId
-            ? { ...participant, micOn, cameraOn }
-            : participant,
+      removeJoiningParticipant: (id) =>
+        set(
+          (state) => ({
+            joiningParticipants: state.joiningParticipants.filter(
+              (participant) => participant.userId !== id,
+            ),
+          }),
+          false,
+          "/meeting/removeJoiningParticipant",
         ),
-      })),
 
-    setCurrentParticipantCamera: (cameraOn) =>
-      set((state) => {
-        const currentParticipant = state.currentParticipant;
+      resetJoiningParticipants: () =>
+        set(
+          { joiningParticipants: [] },
+          false,
+          "/meeting/resetJoiningParticipants",
+        ),
 
-        if (!currentParticipant) return {};
+      setActivePanel: (activePanel) =>
+        set({ activePanel }, false, "/meeting/setActivePanel"),
 
-        return {
-          currentParticipant: {
-            ...currentParticipant,
-            cameraOn,
-          },
-
-          localParticipantSettings: {
-            ...state.localParticipantSettings,
-            [currentParticipant.userId]: {
-              ...state.localParticipantSettings[currentParticipant.userId],
-              cameraOn,
-            },
-          },
-        };
-      }),
-
-    setCurrentParticipantMic: (micOn) =>
-      set((state) => {
-        const currentParticipant = state.currentParticipant;
-
-        if (!currentParticipant) return {};
-
-        return {
-          currentParticipant: {
-            ...currentParticipant,
-            micOn,
-          },
-
-          localParticipantSettings: {
-            ...state.localParticipantSettings,
-            [currentParticipant.userId]: {
-              ...state.localParticipantSettings[currentParticipant.userId],
-              micOn,
-            },
-          },
-        };
-      }),
-
-    setCurrentParticipantHandRaise: (handRaised) =>
-      set((state) =>
-        state.currentParticipant
-          ? {
-              currentParticipant: {
-                ...state.currentParticipant,
-                handRaised,
+      setLocalParticipantSettings: (participantId, settings) =>
+        set(
+          (state) => ({
+            localParticipantSettings: {
+              ...state.localParticipantSettings,
+              [participantId]: {
+                ...state.localParticipantSettings[participantId],
+                ...settings,
               },
-            }
-          : {},
-      ),
+            },
+          }),
+          false,
+          "/meeting/setLocalParticipantSettings",
+        ),
 
-    setIsEnded: (isEnded) => set({ isEnded }),
+      setOtherParticipantHandRaise: (handRaised, handRaiserId) =>
+        set(
+          (state) => ({
+            otherParticipants: state.otherParticipants.map((participant) =>
+              participant.userId === handRaiserId
+                ? { ...participant, handRaised }
+                : participant,
+            ),
+          }),
+          false,
+          "/meeting/setOtherParticipantHandRaise",
+        ),
 
-    setPinnedId: (pinnedId) => set({ pinnedId }),
+      setOtherParticipantRemoteMediaOn: ({
+        micOn,
+        cameraOn,
+        participantId,
+        meetingId,
+      }) =>
+        set(
+          (state) => ({
+            otherParticipants: state.otherParticipants.map((participant) =>
+              participant.userId === participantId
+                ? { ...participant, micOn, cameraOn }
+                : participant,
+            ),
+          }),
+          false,
+          "/meeting/setOtherParticipantRemoteMediaOn",
+        ),
 
-    resetMeeting: () => {
-      set({
-        currentParticipant: null,
-        otherParticipants: [],
-        leftParticipants: [],
-        newlyJoinedParticipant: null,
-        joiningParticipants: [],
-        leftParticipant: null,
-        localParticipantSettings: {},
-        activePanel: "none",
-        isEnded: false,
-        pinnedId: null,
-      });
+      setCurrentParticipantCamera: (cameraOn) =>
+        set(
+          (state) => {
+            const currentParticipant = state.currentParticipant;
+
+            if (!currentParticipant) return {};
+
+            return {
+              currentParticipant: {
+                ...currentParticipant,
+                cameraOn,
+              },
+
+              localParticipantSettings: {
+                ...state.localParticipantSettings,
+                [currentParticipant.userId]: {
+                  ...state.localParticipantSettings[currentParticipant.userId],
+                  cameraOn,
+                },
+              },
+            };
+          },
+          false,
+          "/meeting/setCurrentParticipantCamera",
+        ),
+
+      setCurrentParticipantMic: (micOn) =>
+        set(
+          (state) => {
+            const currentParticipant = state.currentParticipant;
+
+            if (!currentParticipant) return {};
+
+            return {
+              currentParticipant: {
+                ...currentParticipant,
+                micOn,
+              },
+
+              localParticipantSettings: {
+                ...state.localParticipantSettings,
+                [currentParticipant.userId]: {
+                  ...state.localParticipantSettings[currentParticipant.userId],
+                  micOn,
+                },
+              },
+            };
+          },
+          false,
+          "/meeting/setCurrentParticipantMic",
+        ),
+
+      setCurrentParticipantHandRaise: (handRaised) =>
+        set(
+          (state) =>
+            state.currentParticipant
+              ? {
+                  currentParticipant: {
+                    ...state.currentParticipant,
+                    handRaised,
+                  },
+                }
+              : {},
+          false,
+          "/meeting/setCurrentParticipantHandRaise",
+        ),
+
+      setIsEnded: (isEnded) => set({ isEnded }, false, "/meeting/setIsEnded"),
+
+      setPinnedId: (pinnedId) =>
+        set({ pinnedId }, false, "/meeting/setPinnedId"),
+
+      resetMeeting: () =>
+        set(
+          {
+            currentParticipant: null,
+            otherParticipants: [],
+            newlyJoinedParticipant: null,
+            leftParticipant: null,
+            joiningParticipants: [],
+            disconnectedParticipants: [],
+
+            localParticipantSettings: {},
+            activePanel: "none",
+            isEnded: false,
+            pinnedId: null,
+          },
+          false,
+          "/meeting/reset",
+        ),
+    }),
+    {
+      name: "MeetingStore",
     },
-  })),
+  ),
 );

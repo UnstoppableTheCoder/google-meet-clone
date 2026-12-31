@@ -9,6 +9,8 @@ export interface State {
 
   localStream: MediaStream | null;
   screenStream: MediaStream | null;
+
+  participantSpeaking: Record<string, boolean>;
 }
 
 export interface Actions {
@@ -21,4 +23,6 @@ export interface Actions {
 
   setLocalStream: (stream: MediaStream | null) => void;
   setScreenStream: (stream: MediaStream | null) => void;
+
+  setParticipantSpeaking: (userId: string, isSpeaking: boolean) => void;
 }

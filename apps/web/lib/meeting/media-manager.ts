@@ -1,37 +1,70 @@
 import { useMeeting } from "@/store/meeting";
 import { useMeetingMedia } from "@/store/meeting-media";
+import { detectSpeaking } from "@/utils/detect-speaking";
 
 let originalVideoTrack: MediaStreamTrack | null = null;
+let localSpeakingDetector: (() => void) | undefined;
+let localStreamPromise: Promise<MediaStream> | undefined;
 
 export async function createLocalStream() {
   const { localStream, setLocalStream } = useMeetingMedia.getState();
-  const { currentParticipant } = useMeeting.getState();
 
   if (localStream) {
     return localStream;
   }
 
-  const stream = await navigator.mediaDevices.getUserMedia({
-    audio: true,
-    video: true,
-  });
+  if (localStreamPromise) return localStreamPromise;
 
-  originalVideoTrack = stream.getVideoTracks()[0] ?? null;
+  localStreamPromise = (async () => {
+    const { currentParticipant } = useMeeting.getState();
 
-  const micEnabled = currentParticipant?.micOn ?? false;
-  const cameraEnabled = currentParticipant?.cameraOn ?? false;
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: true,
+      video: true,
+    });
 
-  stream.getAudioTracks().forEach((track) => {
-    track.enabled = micEnabled;
-  });
+    originalVideoTrack = stream.getVideoTracks()[0] ?? null;
 
-  stream.getVideoTracks().forEach((track) => {
-    track.enabled = cameraEnabled;
-  });
+    const micEnabled = currentParticipant?.micOn ?? false;
+    const cameraEnabled = currentParticipant?.cameraOn ?? false;
 
-  setLocalStream(stream);
+    stream.getAudioTracks().forEach((track) => {
+      track.enabled = micEnabled;
+    });
 
-  return stream;
+    stream.getVideoTracks().forEach((track) => {
+      track.enabled = cameraEnabled;
+    });
+
+    // Your existing Zustand updates
+    setLocalStream(stream);
+
+    // Speaking Detector
+    localSpeakingDetector?.();
+
+    localSpeakingDetector = detectSpeaking(
+      new MediaStream(stream.getAudioTracks()),
+      (isSpeaking) => {
+        const { localStream } = useMeetingMedia.getState();
+
+        const micEnabled = localStream
+          ?.getAudioTracks()
+          .some((track) => track.enabled);
+
+        useMeetingMedia
+          .getState()
+          .setParticipantSpeaking("local", micEnabled ? isSpeaking : false);
+      },
+    );
+
+    return stream;
+  })();
+
+  try {
+    return await localStreamPromise;
+  } finally {
+    localStreamPromise = undefined;
+  }
 }
 
 export async function createScreenStream() {
@@ -70,6 +103,10 @@ export function toggleMic(micOn: boolean) {
   localStream?.getAudioTracks().forEach((track) => {
     track.enabled = micOn;
   });
+
+  if (!micOn) {
+    useMeetingMedia.getState().setParticipantSpeaking("local", false);
+  }
 }
 
 export function toggleCamera(cameraOn: boolean) {
@@ -83,6 +120,30 @@ export function toggleCamera(cameraOn: boolean) {
 export function stopLocalStream() {
   const { localStream, setLocalStream } = useMeetingMedia.getState();
 
+  // Stop speaking detection
+  cleanupLocalSpeakingDetector();
+
+  // Stop camera and microphone tracks
   localStream?.getTracks().forEach((track) => track.stop());
+
+  // Clear local stream
   setLocalStream(null);
+}
+
+export function cleanupLocalSpeakingDetector() {
+  localSpeakingDetector?.();
+  localSpeakingDetector = undefined;
+
+  useMeetingMedia.getState().setParticipantSpeaking("local", false);
+}
+
+export function cleanupMediaResources() {
+  // Stop camera, microphone and speaking detection.
+  stopLocalStream();
+
+  // Stop screen-sharing tracks.
+  resetScreenStream();
+
+  // Clear original camera track reference.
+  originalVideoTrack = null;
 }

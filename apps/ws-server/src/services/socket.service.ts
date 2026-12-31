@@ -95,3 +95,26 @@ export function informOthersAboutLeftParticipant(
     ws?.send(JSON.stringify(message));
   }
 }
+
+export function informParticipantsAboutMeetingEnded(meeting: Meeting) {
+  for (const participant of meeting.participants) {
+    const ws = connections[participant.userId];
+
+    if (!ws || ws.readyState !== WebSocket.OPEN) {
+      continue;
+    }
+
+    ws.send(
+      JSON.stringify({
+        label: labels.NORMAL_PROCESS,
+        data: {
+          type: types.MEETING_ENDED,
+          payload: {
+            meetingId: meeting.meetingId,
+            reason: "MEETING_ENDED: Host left the meeting.",
+          },
+        },
+      }),
+    );
+  }
+}

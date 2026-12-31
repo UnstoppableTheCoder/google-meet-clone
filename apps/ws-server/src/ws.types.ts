@@ -7,9 +7,12 @@ import type WebSocket from "ws";
 
 export type Connections = Record<string, WebSocket>;
 
+type MeetingParticipant = Participant & { isConnected: boolean };
+
 export interface Meeting {
-  host: Participant | null;
-  participants: Participant[];
+  meetingId: string;
+  host: MeetingParticipant | null;
+  participants: MeetingParticipant[];
 }
 
 // export interface Meetings {

@@ -9,12 +9,14 @@ import {
 } from "./media-manager";
 import { useMeetingMedia } from "@/store/meeting-media";
 import { PeerConnections, RemoteStreams, RTPSenders } from "../types";
+import { detectSpeaking } from "@/utils/detect-speaking";
 
 const peerConnections: PeerConnections = {};
 const rtpSenders: RTPSenders = {};
 const remoteStreams: RemoteStreams = {};
 let mediaRecorder: MediaRecorder;
 let recordingChunks: Blob[] = [];
+const speakingDetectors: Record<string, () => void> = {};
 
 const rtcConfig = {
   iceServers: [
@@ -136,9 +138,34 @@ export async function createPeerConnection(id: string) {
 
   pc.ontrack = (event) => {
     const stream = event.streams[0];
+
     if (!stream) return;
 
     remoteStreams[id] = stream;
+
+    // Only analyse audio tracks
+    if (event.track.kind === "audio") {
+      // Clean up any previous detector for this peer
+      speakingDetectors[id]?.();
+
+      const audioStream = new MediaStream([event.track]);
+
+      speakingDetectors[id] = detectSpeaking(audioStream, (isSpeaking) => {
+        console.log(`Participant ${id}:`, isSpeaking ? "Speaking" : "Silent");
+
+        // Update your Zustand store here
+        useMeetingMedia.getState().setParticipantSpeaking(id, isSpeaking);
+      });
+
+      event.track.onended = () => {
+        alert("Track ended");
+        speakingDetectors[id]?.();
+        delete speakingDetectors[id];
+
+        useMeetingMedia.getState().setParticipantSpeaking(id, false);
+      };
+    }
+
     useMeetingMedia.getState().setRemoteStreamVersion();
   };
 
@@ -217,6 +244,7 @@ export function handleScreenShare(screenShare: boolean) {
 
 export function sendToSignalingServer(message: string) {
   const ws = getWSConnection();
+  if (!ws) return;
   ws.send(message);
 }
 
@@ -320,4 +348,30 @@ async function startRecording(isRecording: boolean) {
 function stopRecording(isRecording: boolean) {
   mediaRecorder.stop();
   useMeetingMedia.getState().setRecording(isRecording);
+}
+
+export function cleanupPeerConnections() {
+  Object.values(peerConnections).forEach((pc) => {
+    pc.ontrack = null;
+    pc.onicecandidate = null;
+    pc.onnegotiationneeded = null;
+
+    if (pc.signalingState !== "closed") {
+      pc.close();
+    }
+  });
+
+  Object.keys(peerConnections).forEach((id) => delete peerConnections[id]);
+
+  Object.keys(rtpSenders).forEach((id) => delete rtpSenders[id]);
+
+  Object.values(speakingDetectors).forEach((cleanup) => {
+    cleanup();
+  });
+
+  Object.keys(speakingDetectors).forEach((id) => delete speakingDetectors[id]);
+
+  Object.keys(remoteStreams).forEach((id) => delete remoteStreams[id]);
+
+  useMeetingMedia.getState().setRemoteStreamVersion();
 }

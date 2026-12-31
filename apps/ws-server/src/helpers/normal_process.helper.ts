@@ -13,6 +13,7 @@ import {
   informNewParticipantAboutOthers,
   informOthersAboutLeftParticipant,
   informOthersAboutNewParticipant,
+  informParticipantsAboutMeetingEnded,
 } from "../services/socket.service";
 import { prisma } from "@repo/db";
 
@@ -27,14 +28,13 @@ export function handleAskToConnect({
 
   if (!meetings[meetingId]) {
     meetings[meetingId] = {
+      meetingId,
       host: null,
       participants: [],
     };
   }
 
   const meeting = meetings[meetingId];
-  console.log("MEETINGS ask to connect: ", meeting.host);
-  console.log("Participants: ", meeting.participants);
 
   const isAlreadyParticipant = meeting.participants.some(
     (p) => p.userId === userId,
@@ -46,8 +46,8 @@ export function handleAskToConnect({
 
   if (!meeting.host) {
     newParticipant.isHost = true;
-    meeting.host = newParticipant;
-    meeting.participants.push(newParticipant);
+    meeting.host = { ...newParticipant, isConnected: true };
+    meeting.participants.push({ ...newParticipant, isConnected: true });
 
     // Inform the host about himself
     const ws = connections[userId];
@@ -99,7 +99,7 @@ export function handleGrantJoiningPermission({
   );
 
   if (granted) {
-    meeting.participants.push(newParticipant);
+    meeting.participants.push({ ...newParticipant, isConnected: true });
 
     // Inform others about the new participant
     informOthersAboutNewParticipant(otherParticipants, newParticipant);
@@ -341,46 +341,79 @@ export function handleEmojiReaction(payload: EmojiReactionPayload) {
 export function handleLeaveMeeting({ leftParticipant }: LeaveMeetingPayload) {
   const meetingId = leftParticipant.meetingId;
   const meeting = meetings[meetingId];
+
   if (!meeting) return;
 
-  // Get the index of the left participant
   const leftParticipantIndex = meeting.participants.findIndex(
     (participant) => participant.userId === leftParticipant.userId,
   );
 
-  // Remove the left participants from participants array
-  meeting?.participants.splice(leftParticipantIndex, 1);
+  // Participant doesn't exist.
+  if (leftParticipantIndex === -1) return;
 
-  // Remove Left Participants connection
-  delete connections[leftParticipant.userId];
+  // Remove participant from meeting.
+  meeting.participants.splice(leftParticipantIndex, 1);
 
-  // End the meeting
-  if (meeting.participants.length === 0) {
-    delete meetings[meetingId];
+  // Remove and close their WebSocket connection.
+  const participantWs = connections[leftParticipant.userId];
+
+  if (participantWs) {
+    delete connections[leftParticipant.userId];
+
+    if (participantWs.readyState === WebSocket.OPEN) {
+      participantWs.close(1000, "Left meeting");
+    }
   }
 
-  // handle host left
-  if (leftParticipant?.isHost) {
-    const newHost = meeting.participants[0];
-    if (!newHost) return;
+  // Delete meeting if nobody remains.
+  if (meeting.participants.length === 0) {
+    delete meetings[meetingId];
+    return;
+  }
+
+  const isHost = meeting.host?.userId === leftParticipant.userId;
+  // Handle host departure.
+  if (isHost) {
+    const newHost = meeting.participants.find(
+      (participant) => participant.isConnected,
+    );
+
+    if (!newHost) {
+      // Notify connected participants if any - in case, if someone got connected after disconnection
+      informParticipantsAboutMeetingEnded(meeting);
+
+      // Close remaining active connections.
+      for (const participant of meeting.participants) {
+        const ws = connections[participant.userId];
+
+        if (ws) {
+          delete connections[participant.userId];
+
+          if (ws.readyState === WebSocket.OPEN) {
+            ws.close(1000, "Meeting ended");
+          }
+        }
+      }
+
+      delete meetings[meetingId];
+      return;
+    }
 
     newHost.isHost = true;
     meeting.host = newHost;
 
-    // Inform the new host about himself
-    const ws = connections[newHost.userId];
-
-    const message = {
-      label: labels.NORMAL_PROCESS,
-      data: {
-        type: types.CONNECT_HOST,
-        payload: { host: newHost },
-      },
-    };
-    ws?.send(JSON.stringify(message));
+    connections[newHost.userId]?.send(
+      JSON.stringify({
+        label: labels.NORMAL_PROCESS,
+        data: {
+          type: types.CONNECT_HOST,
+          payload: { host: newHost },
+        },
+      }),
+    );
   }
 
-  // Inform others about the leftParticipant
+  // Notify remaining participants.
   informOthersAboutLeftParticipant(meeting, leftParticipant);
 }
 

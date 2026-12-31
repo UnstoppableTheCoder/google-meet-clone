@@ -6,13 +6,14 @@ import {
   ChatMessage,
 } from "@repo/types";
 import { useMeeting } from "../store/meeting";
-import { getWSConnection } from "@/lib/meeting/socket-manager";
+import { closeWsConnection } from "@/lib/meeting/socket-manager";
 import { redirect } from "next/navigation";
 import { createPeerConnection } from "@/lib/meeting/peer-manager";
 import { useChat } from "@/store/chat";
 import { useMeetingMedia } from "@/store/meeting-media";
 import { deleteMeetingParticipant } from "@/features/meeting/actions/meeting-participant";
 import { saveEndMeeting } from "@/features/meeting/actions/meeting";
+import { cleanupMeetingResources } from "@/lib/meeting/cleanup";
 
 const reactionTimers = new Map();
 
@@ -116,19 +117,23 @@ export function handleInformNewParticipantAboutOthers({
   });
 }
 
-export async function handelDenyJoiningMeeting({
+export async function handleDenyJoiningMeeting({
   newParticipant,
 }: {
   newParticipant: Participant;
 }) {
   console.log("Event: denyJoiningMeeting");
+
   const { userId, meetingId } = newParticipant;
 
-  await deleteMeetingParticipant(userId, meetingId);
-
-  const ws = getWSConnection();
-  ws.close();
-  redirect("/dashboard");
+  try {
+    await deleteMeetingParticipant(userId, meetingId);
+  } catch (error) {
+    console.error("Failed to delete meeting participant:", error);
+  } finally {
+    closeWsConnection();
+    redirect("/dashboard");
+  }
 }
 
 export function handleInformOthersAboutLeftParticipant({
@@ -138,11 +143,23 @@ export function handleInformOthersAboutLeftParticipant({
 }) {
   console.log("Event: informOthersAboutLeftParticipant");
 
-  const removeLeftParticipant = useMeeting.getState().removeLeftParticipant;
-  const setLeftParticipant = useMeeting.getState().setLeftParticipant;
+  const meetingStore = useMeeting.getState();
 
-  removeLeftParticipant(leftParticipant.userId); // Remove from the otherParticipants array
-  setLeftParticipant(leftParticipant);
+  // Keep the participant information for any UI that needs it
+  meetingStore.setLeftParticipant(leftParticipant);
+}
+
+export function handleInformOthersAboutDisconnectedParticipant({
+  disconnectedParticipant,
+}: {
+  disconnectedParticipant: Participant;
+}) {
+  console.log("Event: informOthersAboutDisconnectedParticipant");
+
+  const setDisconnectedParticipant =
+    useMeeting.getState().setDisconnectedParticipant;
+
+  setDisconnectedParticipant(disconnectedParticipant);
 }
 
 export function handleReceiveMessage(chat: ChatMessage) {
@@ -201,19 +218,33 @@ export function handleEmojiReaction(payload: EmojiReactionPayload) {
 
 export async function handleEndMeeting(payload: null) {
   console.log("Event: handleEndMeeting");
-  const resetMeeting = useMeeting.getState().resetMeeting;
-  const resetMeetingMedia = useMeetingMedia.getState().resetMeetingMedia;
-  const resetChat = useChat.getState().resetChat;
-  const currentParticipant = useMeeting.getState().currentParticipant;
-  const setIsEnded = useMeeting.getState().setIsEnded;
+
+  const meetingStore = useMeeting.getState();
+
+  if (meetingStore.isEnded) return;
+
+  const currentParticipant = meetingStore.currentParticipant;
   if (!currentParticipant) return;
 
-  setIsEnded(true);
+  meetingStore.setIsEnded(true);
 
-  await saveEndMeeting(currentParticipant.userId, currentParticipant.meetingId);
+  try {
+    await saveEndMeeting(
+      currentParticipant.userId,
+      currentParticipant.meetingId,
+    );
+  } catch (error) {
+    console.error("Failed to save meeting end:", error);
+  } finally {
+    // Clean up WebSocket, WebRTC and media resources.
+    cleanupMeetingResources();
 
-  resetMeeting();
-  resetMeetingMedia();
-  resetChat();
-  redirect("/dashboard");
+    // Reset Zustand stores.
+    useMeetingMedia.getState().resetMeetingMedia();
+    useChat.getState().resetChat();
+    useMeeting.getState().resetMeeting();
+
+    // Navigate to dashboard.
+    redirect("/dashboard");
+  }
 }

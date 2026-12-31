@@ -50,9 +50,9 @@ export default function VideoGrid({
   const remoteStreamVersion = useMeetingMedia((s) => s.remoteStreamVersion);
 
   // Create the local stream once
-  useEffect(() => {
-    createLocalStream();
-  }, []);
+  // useEffect(() => {
+  //   createLocalStream();
+  // }, []);
 
   // Assign local camera or screen-share stream
   useEffect(() => {

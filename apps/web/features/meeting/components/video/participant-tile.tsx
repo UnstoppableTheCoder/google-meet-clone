@@ -1,4 +1,4 @@
-import { RefObject, useCallback, useRef } from "react";
+import { useCallback, useRef } from "react";
 import { MicOff, Mic, Pin, PinOff, Hand, VideoOff } from "lucide-react";
 import { cn } from "@repo/ui/lib/utils";
 import { Participant } from "@repo/types";
@@ -46,11 +46,20 @@ export default function ParticipantTile({
   const screenShare = useMeetingMedia((state) =>
     isLocal ? state.screenShare : false,
   );
-  const cameraOn = useMeeting((state) =>
+  const cameraOn = useMeeting((state): boolean =>
     isLocal
-      ? state.currentParticipant?.cameraOn
-      : state.localParticipantSettings[participant.userId]?.cameraOn,
+      ? Boolean(state.currentParticipant?.cameraOn)
+      : Boolean(
+          participant.cameraOn &&
+          state.localParticipantSettings[participant.userId]?.cameraOn,
+        ),
   );
+  const participantSpeaking = useMeetingMedia(
+    (state) => state.participantSpeaking,
+  );
+  const isParticipantSpeaking = participant.isSelf
+    ? participantSpeaking["local"]
+    : participantSpeaking[participant.userId];
 
   const togglePin = () => {
     setPinnedId(pinned ? null : participant.userId);
@@ -106,7 +115,7 @@ export default function ParticipantTile({
         "group relative w-full h-full rounded-2xl overflow-hidden tile-shadow",
         // Bluish base matching #111317 panel token with a slight blue lift
         "bg-[#0d1524] ring-1 ring-white/5 transition-transform duration-300",
-        participant.speaking && "speaking-ring",
+        isParticipantSpeaking && "speaking-ring",
       )}
       style={{
         // Layered radial + subtle linear tint — all blue-family, no gradients on
@@ -215,7 +224,7 @@ export default function ParticipantTile({
             badgePad,
           )}
         >
-          {participant.speaking ? (
+          {isParticipantSpeaking ? (
             <SpeakingBars />
           ) : participant.micOn ? (
             <Mic

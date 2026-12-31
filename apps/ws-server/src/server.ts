@@ -6,7 +6,7 @@ import {
   handleWebRTCProcess,
 } from "./handlers/process.handler";
 // import url from "url";
-import { URLSearchParams } from "url";
+// import { URLSearchParams } from "url";
 import { auth } from "@repo/auth";
 
 const PORT = Number(process.env.PORT) || 8080;
@@ -20,114 +20,155 @@ wss.on("connection", async (ws: WebSocket, req) => {
   console.log("WS connection established successfully");
 
   // const params = url.parse(req.url || "", true).query;
-  const params = new URLSearchParams(req.url?.split("?")[1]);
+  // const params = new URLSearchParams(req.url?.split("?")[1]);
+  const url = new URL(req.url ?? "/", `http://${req.headers.host}`);
+  const params = url.searchParams;
+
   const connectionId = params.get("userId") || "";
   const meetingId = params.get("meetingId") || "";
   const token = params.get("token");
 
-  if (!token) {
-    console.log("Token missing");
-    ws.close();
+  let isAuthenticated = false;
+
+  // Validate connection parameters.
+  if (!connectionId || !meetingId || !token) {
+    console.log("Missing connection information");
+    ws.close(1008, "Missing connection information");
     return;
   }
 
-  if (!connectionId) {
-    console.log("connectionId is required");
-    return;
-  }
-
-  connections[connectionId] = ws;
-
-  ws.on("error", () => {
-    return console.error;
+  // Register error handler immediately.
+  ws.on("error", (error) => {
+    console.error("WebSocket error:", error);
   });
 
+  // Register message handler immediately.
   ws.on("message", async (message) => {
-    // if (!(ws as any).session) {
-    //   console.log("Session doesn't exist");
-    //   return;
-    // }
+    if (!isAuthenticated) {
+      console.log("Message received before authentication");
+      ws.close(1008, "Authentication pending");
+      return;
+    }
 
-    const parsedMessage = JSON.parse(message.toString());
+    try {
+      const parsedMessage = JSON.parse(message.toString());
 
-    switch (parsedMessage.label) {
-      case labels.NORMAL_PROCESS:
-        handleNormalProcess(parsedMessage.data);
-        break;
+      switch (parsedMessage.label) {
+        case labels.NORMAL_PROCESS:
+          handleNormalProcess(parsedMessage.data);
+          break;
 
-      case labels.WEBRTC_PROCESS:
-        handleWebRTCProcess(parsedMessage.data, connectionId);
-        break;
+        case labels.WEBRTC_PROCESS:
+          handleWebRTCProcess(parsedMessage.data, connectionId);
+          break;
 
-      default:
-        console.log("Invalid Process Label: ", parsedMessage.label);
-        break;
+        default:
+          console.log("Invalid Process Label:", parsedMessage.label);
+      }
+    } catch (error) {
+      console.error("Error processing WebSocket message:", error);
     }
   });
 
   ws.on("close", () => {
     console.log("Event: disconnect");
-    const meeting = meetings[meetingId];
-    if (!meeting) return;
 
-    // Get the index of the left participant
-    const leftParticipantIndex = meeting.participants.findIndex(
-      (participant) => participant.userId === connectionId,
-    );
-
-    // Get the left Participant
-    const leftParticipant = meeting?.participants[leftParticipantIndex];
-    // Event when user decides not to join the meeting after sending a request
-    if (!leftParticipant) {
-      const hostId = meeting.host ? meeting.host.userId : "";
-      const ws = connections[hostId];
-
-      const message = {
-        label: labels.NORMAL_PROCESS,
-        data: {
-          type: types.NOT_REQUESTING_TO_JOIN_MEETING,
-          payload: { id: connectionId },
-        },
-      };
-
-      ws?.send(JSON.stringify(message));
+    // Returns directly if there's no connection (Participant left the meeting)
+    if (connections[connectionId] !== ws) {
       return;
     }
 
-    // Inform others about the leftParticipant
-    for (const participant of meeting.participants) {
-      if (participant.userId === leftParticipant.userId) {
-        continue;
+    // Remove only the current connection.
+    delete connections[connectionId];
+
+    const meeting = meetings[meetingId];
+    if (!meeting) return;
+
+    const disconnectedParticipant = meeting.participants.find(
+      (participant) => participant.userId === connectionId,
+    );
+
+    // User disconnected before joining the meeting.
+    if (!disconnectedParticipant) {
+      const hostId = meeting.host?.userId;
+
+      if (hostId) {
+        connections[hostId]?.send(
+          JSON.stringify({
+            label: labels.NORMAL_PROCESS,
+            data: {
+              type: types.NOT_REQUESTING_TO_JOIN_MEETING,
+              payload: { id: connectionId },
+            },
+          }),
+        );
       }
 
-      const ws = connections[participant.userId];
+      return;
+    }
 
-      const message = {
-        label: labels.NORMAL_PROCESS,
-        data: {
-          type: types.INFORM_OTHERS_ABOUT_LEFT_PARTICIPANT,
-          payload: { leftParticipant },
-        },
-      };
+    // Participant disconnected after joining.
+    disconnectedParticipant.isConnected = false;
 
-      ws?.send(JSON.stringify(message));
+    // Notify other participants.
+    for (const participant of meeting.participants) {
+      if (participant.userId === connectionId) continue;
+
+      connections[participant.userId]?.send(
+        JSON.stringify({
+          label: labels.NORMAL_PROCESS,
+          data: {
+            type: types.INFORM_OTHERS_ABOUT_DISCONNECTED_PARTICIPANT,
+            payload: { disconnectedParticipant },
+          },
+        }),
+      );
     }
   });
 
-  (async () => {
-    try {
-      const headers = new Headers();
-      headers.set("Authorization", `Bearer ${token}`);
-      const session = await auth.api.getSession({ headers });
-      console.log({ session });
-      if (!session) {
-        console.log("Session doesn't exist");
-        ws.close();
-        return;
-      }
-      (ws as any).session = session;
-    } catch (error) {
-      console.log(error);
+  // Authenticate after registering event handlers.
+  try {
+    const headers = new Headers();
+    headers.set("Authorization", `Bearer ${token}`);
+    const session = await auth.api.getSession({ headers });
+    console.log({ session });
+
+    if (!session || session.user.id !== connectionId) {
+      console.log("Invalid session or user ID mismatch");
+      ws.close(1008, "Unauthorized");
+      return;
     }
-  })();
+
+    // The socket might have closed while authentication was running.
+    if (ws.readyState !== WebSocket.OPEN) {
+      return;
+    }
+
+    const previousConnection = connections[connectionId];
+    connections[connectionId] = ws;
+
+    if (previousConnection && previousConnection !== ws) {
+      previousConnection.close(4001, "New connection established");
+    }
+
+    isAuthenticated = true;
+
+    // Inform frontend that authentication is complete.
+    ws.send(
+      JSON.stringify({
+        label: labels.NORMAL_PROCESS,
+        data: {
+          type: types.WS_AUTHENTICATED,
+        },
+      }),
+    );
+
+    console.log(`User ${connectionId} authenticated successfully`);
+  } catch (error) {
+    console.error("WebSocket authentication failed:", error);
+
+    if (ws.readyState === WebSocket.OPEN) {
+      ws.close(1011, "Authentication failed");
+    }
+  }
 });

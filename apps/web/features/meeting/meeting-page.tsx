@@ -53,6 +53,7 @@ export default function MeetingPage() {
   const leftParticipant = useMeeting((s) => s.leftParticipant);
   const newlyJoinedParticipant = useMeeting((s) => s.newlyJoinedParticipant);
   const joiningParticipants = useMeeting((s) => s.joiningParticipants);
+  const disconnectedParticipant = useMeeting((s) => s.disconnectedParticipant);
   const pinnedId = useMeeting((s) => s.pinnedId);
   const isEnded = useMeeting((s) => s.isEnded);
 
@@ -113,7 +114,6 @@ export default function MeetingPage() {
       cameraOn: false,
       handRaised: false,
       isSelf: false, // Check this out later
-      speaking: false,
     });
 
     const ws = setWsConnection(user.id, meetingId, sessionToken);
@@ -149,6 +149,12 @@ export default function MeetingPage() {
     if (!newlyJoinedParticipant) return;
     toast.info(`${newlyJoinedParticipant.username} joined the meeting`);
   }, [newlyJoinedParticipant]);
+
+  useEffect(() => {
+    if (!disconnectedParticipant) return;
+
+    toast.warning(`${disconnectedParticipant.username} disconnected.`);
+  }, [disconnectedParticipant]);
 
   // Toast: only new join requests
   useEffect(() => {

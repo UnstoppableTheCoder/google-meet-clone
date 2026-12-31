@@ -1,12 +1,13 @@
 import { types } from "@repo/constants";
 import { handleSDP_Process } from "@/helpers/webrtc-process.helper";
 import {
-  handelDenyJoiningMeeting,
+  handleDenyJoiningMeeting,
   handleConnectHost,
   handleEmojiReaction,
   handleEndMeeting,
   handleHandRaise,
   handleInformNewParticipantAboutOthers,
+  handleInformOthersAboutDisconnectedParticipant,
   handleInformOthersAboutLeftParticipant,
   handleInformOthersAboutNewParticipant,
   handleMediaOn,
@@ -39,11 +40,15 @@ export function handleNormalProcess(data: any) {
       break;
 
     case types.DENY_JOINING_MEETING:
-      handelDenyJoiningMeeting(data.payload);
+      handleDenyJoiningMeeting(data.payload);
       break;
 
     case types.INFORM_OTHERS_ABOUT_LEFT_PARTICIPANT:
       handleInformOthersAboutLeftParticipant(data.payload);
+      break;
+
+    case types.INFORM_OTHERS_ABOUT_DISCONNECTED_PARTICIPANT:
+      handleInformOthersAboutDisconnectedParticipant(data.payload);
       break;
 
     case types.RECEIVE_MESSAGE:
@@ -68,6 +73,13 @@ export function handleNormalProcess(data: any) {
 
     case types.END_MEETING:
       handleEndMeeting(data.payload);
+      break;
+
+    case types.MEETING_ENDED:
+      // Stop local audio/video tracks.
+      // Close peer connections.
+      // Clear meeting state.
+      // Navigate to the meeting-ended screen.
       break;
 
     default:

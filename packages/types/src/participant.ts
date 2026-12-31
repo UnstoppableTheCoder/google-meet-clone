@@ -14,7 +14,6 @@ export interface Participant {
 
   handRaised: boolean;
   hasJoinedMeeting: boolean;
-  speaking: boolean;
 
   hue?: number;
   initials?: string;
