@@ -34,23 +34,28 @@ import { getMeetingParticipant } from "../../actions/meeting-participant";
 /* -------- Time helpers -------- */
 function useClock() {
   const [now, setNow] = useState(new Date());
+
   useEffect(() => {
     const iv = setInterval(() => setNow(new Date()), 1000 * 15);
     return () => clearInterval(iv);
   }, []);
+
   return now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
 function useElapsed(startedAt: Date | string | number | null | undefined) {
   const [now, setNow] = useState(() => Date.now());
+
   useEffect(() => {
     if (!startedAt) return;
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, [startedAt]);
+
   if (!startedAt) return null;
   return Math.max(0, now - new Date(startedAt).getTime());
 }
+
 function formatElapsed(ms: number) {
   const s = Math.floor(ms / 1000);
   const hh = Math.floor(s / 3600);

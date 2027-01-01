@@ -51,9 +51,22 @@ export default function MeetingPage() {
   const currentParticipant = useMeeting((s) => s.currentParticipant);
   const otherParticipants = useMeeting((s) => s.otherParticipants);
   const leftParticipant = useMeeting((s) => s.leftParticipant);
-  const newlyJoinedParticipant = useMeeting((s) => s.newlyJoinedParticipant);
+
   const joiningParticipants = useMeeting((s) => s.joiningParticipants);
+  const newlyJoinedParticipant = useMeeting((s) => s.newlyJoinedParticipant);
+  const setNewlyJoinedParticipant = useMeeting(
+    (s) => s.setNewlyJoinedParticipant,
+  );
+
   const disconnectedParticipant = useMeeting((s) => s.disconnectedParticipant);
+  const setDisconnectedParticipant = useMeeting(
+    (s) => s.setDisconnectedParticipant,
+  );
+  const reconnectedParticipant = useMeeting((s) => s.reconnectedParticipant);
+  const setReconnectedParticipant = useMeeting(
+    (s) => s.setReconnectedParticipant,
+  );
+
   const pinnedId = useMeeting((s) => s.pinnedId);
   const isEnded = useMeeting((s) => s.isEnded);
 
@@ -140,32 +153,50 @@ export default function MeetingPage() {
   // ---------- Toast: someone left ----------
   useEffect(() => {
     if (!leftParticipant) return;
+
     toast.warning(`${leftParticipant.username} left the meeting`);
+
     setLeftParticipant(null);
   }, [leftParticipant, setLeftParticipant]);
 
   // ---------- Toast: someone joined ----------
   useEffect(() => {
     if (!newlyJoinedParticipant) return;
+
     toast.info(`${newlyJoinedParticipant.username} joined the meeting`);
+
+    // setNewlyJoinedParticipant(null);
   }, [newlyJoinedParticipant]);
 
+  // ---------- Toast: someone disconnected ----------
   useEffect(() => {
     if (!disconnectedParticipant) return;
 
     toast.warning(`${disconnectedParticipant.username} disconnected.`);
-  }, [disconnectedParticipant]);
 
-  // Toast: only new join requests
+    setDisconnectedParticipant(null);
+  }, [disconnectedParticipant, setDisconnectedParticipant]);
+
+  // ---------- Toast: someone reconnected ----------
+  useEffect(() => {
+    if (!reconnectedParticipant) return;
+
+    toast.success(`${reconnectedParticipant.username} reconnected.`);
+    setReconnectedParticipant(null);
+  }, [reconnectedParticipant, setReconnectedParticipant]);
+
+  // ---------- Toast: new join requests ----------
   useEffect(() => {
     const prev = prevJoiningIdsRef.current;
-    for (const p of joiningParticipants) {
-      if (!prev.has(p.userId)) {
-        toast.success(`${p.username} wants to join the meeting`);
+
+    for (const participant of joiningParticipants) {
+      if (!prev.has(participant.userId)) {
+        toast.success(`${participant.username} wants to join the meeting`);
       }
     }
+
     prevJoiningIdsRef.current = new Set(
-      joiningParticipants.map((p) => p.userId),
+      joiningParticipants.map((participant) => participant.userId),
     );
   }, [joiningParticipants]);
 
@@ -186,7 +217,7 @@ export default function MeetingPage() {
   useEffect(() => {
     if (!isEnded) return;
     toast.success("Host ended the meeting");
-  }, [isEnded, router]);
+  }, [isEnded]);
 
   // ---------- Cleanup pending reaction timers on unmount ----------
   useEffect(() => {

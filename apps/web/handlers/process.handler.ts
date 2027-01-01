@@ -4,7 +4,6 @@ import {
   handleDenyJoiningMeeting,
   handleConnectHost,
   handleEmojiReaction,
-  handleEndMeeting,
   handleHandRaise,
   handleInformNewParticipantAboutOthers,
   handleInformOthersAboutDisconnectedParticipant,
@@ -15,6 +14,9 @@ import {
   handleNotRequestingToJoinMeeting,
   handleReceiveMessage,
   handleRequestToJoinMeeting,
+  handleMeetingEnded,
+  handleInformOthersAboutReconnectedParticipant,
+  handleInformReconnectedParticipantAboutOthers,
 } from "@/helpers/normal-process.helper";
 
 export function handleNormalProcess(data: any) {
@@ -37,6 +39,14 @@ export function handleNormalProcess(data: any) {
 
     case types.INFORM_NEW_PARTICIPANT_ABOUT_OTHERS:
       handleInformNewParticipantAboutOthers(data.payload);
+      break;
+
+    case types.INFORM_OTHERS_ABOUT_RECONNECTED_PARTICIPANT:
+      handleInformOthersAboutReconnectedParticipant(data.payload);
+      break;
+
+    case types.INFORM_RECONNECTED_PARTICIPANT_ABOUT_OTHERS:
+      handleInformReconnectedParticipantAboutOthers(data.payload);
       break;
 
     case types.DENY_JOINING_MEETING:
@@ -71,15 +81,8 @@ export function handleNormalProcess(data: any) {
       handleEmojiReaction(data.payload);
       break;
 
-    case types.END_MEETING:
-      handleEndMeeting(data.payload);
-      break;
-
     case types.MEETING_ENDED:
-      // Stop local audio/video tracks.
-      // Close peer connections.
-      // Clear meeting state.
-      // Navigate to the meeting-ended screen.
+      handleMeetingEnded(data.payload);
       break;
 
     default:

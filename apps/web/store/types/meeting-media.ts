@@ -25,4 +25,5 @@ export interface Actions {
   setScreenStream: (stream: MediaStream | null) => void;
 
   setParticipantSpeaking: (userId: string, isSpeaking: boolean) => void;
+  removeParticipantSpeaking: (userId: string) => void;
 }

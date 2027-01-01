@@ -37,40 +37,19 @@ export function informNewParticipantAboutOthers(
   ws?.send(JSON.stringify(message));
 }
 
-export function handleIsAlreadyParticipant(
-  participant: Participant,
-  meeting: Meeting,
+export function informReconnectedParticipantAboutOthers(
+  otherParticipants: Participant[],
+  reconnectedParticipant: Participant,
 ) {
-  const otherParticipants = meeting.participants.filter(
-    (p) => p.userId !== participant.userId,
-  );
-
-  const newParticipant = meeting.participants.find(
-    (p) => p.userId === participant.userId,
-  );
-  if (!newParticipant) return;
-
-  if (meeting.host?.userId === newParticipant.userId) {
-    // participant.isHost = true;
-
-    const ws = connections[newParticipant.userId];
-    const message = {
-      label: labels.NORMAL_PROCESS,
-      data: {
-        type: types.CONNECT_HOST,
-        payload: { host: newParticipant },
-      },
-    };
-
-    // Notify the host about himself
-    ws?.send(JSON.stringify(message));
-  }
-
-  // Inform others about the participant
-  informOthersAboutNewParticipant(otherParticipants, newParticipant);
-
-  // inform the participant about others
-  informNewParticipantAboutOthers(otherParticipants, newParticipant);
+  const ws = connections[reconnectedParticipant.userId];
+  const message = {
+    label: labels.NORMAL_PROCESS,
+    data: {
+      type: types.INFORM_RECONNECTED_PARTICIPANT_ABOUT_OTHERS,
+      payload: { otherParticipants, reconnectedParticipant },
+    },
+  };
+  ws?.send(JSON.stringify(message));
 }
 
 export function informOthersAboutLeftParticipant(
@@ -94,6 +73,68 @@ export function informOthersAboutLeftParticipant(
 
     ws?.send(JSON.stringify(message));
   }
+}
+
+export function informOthersAboutReconnectedParticipant(
+  otherParticipants: Participant[],
+  reconnectedParticipant: Participant,
+) {
+  otherParticipants.forEach((participant) => {
+    const ws = connections[participant.userId];
+
+    const message = {
+      label: labels.NORMAL_PROCESS,
+      data: {
+        type: types.INFORM_OTHERS_ABOUT_RECONNECTED_PARTICIPANT,
+        payload: { reconnectedParticipant },
+      },
+    };
+
+    ws?.send(JSON.stringify(message));
+  });
+}
+
+export function handleIsAlreadyParticipant(
+  participant: Participant,
+  meeting: Meeting,
+) {
+  const otherParticipants = meeting.participants.filter(
+    (p) => p.userId !== participant.userId,
+  );
+
+  // If reconnectedParticipant is a host - host=true will already be set because here we're deriving the reconnectedParticipant from saved meeting info
+  const reconnectedParticipant = meeting.participants.find(
+    (p) => p.userId === participant.userId,
+  );
+  if (!reconnectedParticipant) return;
+
+  // if (meeting.host?.userId === reconnectedParticipant.userId) {
+  //   // participant.isHost = true;
+
+  //   const ws = connections[reconnectedParticipant.userId];
+  //   const message = {
+  //     label: labels.NORMAL_PROCESS,
+  //     data: {
+  //       type: types.CONNECT_HOST,
+  //       payload: { host: reconnectedParticipant },
+  //     },
+  //   };
+
+  //   // Notify the host about himself
+  //   ws?.send(JSON.stringify(message));
+  // }
+
+  // Inform others about reconnectedParticipant
+  informOthersAboutReconnectedParticipant(
+    otherParticipants,
+    reconnectedParticipant,
+  );
+
+  // inform reconnectedParticipant about others
+  informReconnectedParticipantAboutOthers(
+    otherParticipants,
+    reconnectedParticipant,
+  );
 }
 
 export function informParticipantsAboutMeetingEnded(meeting: Meeting) {

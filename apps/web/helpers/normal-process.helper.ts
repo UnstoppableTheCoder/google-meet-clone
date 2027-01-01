@@ -52,7 +52,6 @@ export function handleInformOthersAboutNewParticipant({
 }) {
   console.log("Event: informOthersAboutNewParticipant");
 
-  const addNewParticipant = useMeeting.getState().addNewParticipant;
   const setNewlyJoinedParticipant =
     useMeeting.getState().setNewlyJoinedParticipant;
   const setLocalParticipantSettings =
@@ -63,7 +62,6 @@ export function handleInformOthersAboutNewParticipant({
     hasJoinedMeeting: true,
   };
 
-  addNewParticipant(participant);
   setNewlyJoinedParticipant(participant);
   setLocalParticipantSettings(participant.userId, {
     micOn: true,
@@ -117,6 +115,77 @@ export function handleInformNewParticipantAboutOthers({
   });
 }
 
+export function handleInformOthersAboutReconnectedParticipant({
+  reconnectedParticipant,
+}: {
+  reconnectedParticipant: Participant;
+}) {
+  console.log("Event: informOthersAboutReconnectedParticipant");
+
+  const setReconnectedParticipant =
+    useMeeting.getState().setReconnectedParticipant;
+  const setLocalParticipantSettings =
+    useMeeting.getState().setLocalParticipantSettings;
+
+  const participant: Participant = {
+    ...reconnectedParticipant,
+    hasJoinedMeeting: true,
+  };
+
+  setReconnectedParticipant(participant);
+
+  setLocalParticipantSettings(participant.userId, {
+    micOn: true,
+    cameraOn: true,
+  });
+  createPeerConnection(reconnectedParticipant.userId);
+}
+
+export function handleInformReconnectedParticipantAboutOthers({
+  otherParticipants,
+  reconnectedParticipant,
+}: {
+  otherParticipants: Participant[];
+  reconnectedParticipant: Participant;
+}) {
+  console.log("Event: informReconnectedParticipantAboutOthers");
+
+  const setOtherParticipants = useMeeting.getState().setOtherParticipants;
+  const setCurrentParticipant = useMeeting.getState().setCurrentParticipant;
+  const setLocalParticipantSettings =
+    useMeeting.getState().setLocalParticipantSettings;
+
+  setCurrentParticipant({
+    ...reconnectedParticipant,
+    hasJoinedMeeting: true,
+  });
+
+  const participants = otherParticipants.map((participant) => ({
+    ...participant,
+    hasJoinedMeeting: true,
+  }));
+  setOtherParticipants(participants);
+
+  // Set Local Settings for newParticipant
+  setLocalParticipantSettings(reconnectedParticipant.userId, {
+    cameraOn: reconnectedParticipant.cameraOn,
+    micOn: reconnectedParticipant.micOn,
+  });
+
+  // Set Local Settings for otherParticipants
+  participants.forEach((p) => {
+    setLocalParticipantSettings(p.userId, {
+      cameraOn: true,
+      micOn: true,
+    });
+  });
+
+  // Create Peer Connections for other participants
+  otherParticipants.forEach((participant) => {
+    createPeerConnection(participant.userId);
+  });
+}
+
 export async function handleDenyJoiningMeeting({
   newParticipant,
 }: {
@@ -144,8 +213,12 @@ export function handleInformOthersAboutLeftParticipant({
   console.log("Event: informOthersAboutLeftParticipant");
 
   const meetingStore = useMeeting.getState();
+  const mediaStore = useMeetingMedia.getState();
 
-  // Keep the participant information for any UI that needs it
+  // Remove the participant from the speaking state
+  mediaStore.removeParticipantSpeaking(leftParticipant.userId);
+
+  // Update participant lists and trigger the leave notification
   meetingStore.setLeftParticipant(leftParticipant);
 }
 
@@ -216,7 +289,7 @@ export function handleEmojiReaction(payload: EmojiReactionPayload) {
   reactionTimers.set(id, timer);
 }
 
-export async function handleEndMeeting(payload: null) {
+export async function handleMeetingEnded(payload: null) {
   console.log("Event: handleEndMeeting");
 
   const meetingStore = useMeeting.getState();

@@ -3,12 +3,17 @@ import { Pin } from "lucide-react";
 import ParticipantTile from "./participant-tile";
 import { cn } from "@repo/ui/lib/utils";
 import { useMeeting } from "@/store/meeting";
+import { Participant } from "@repo/types";
 
 export default function Filmstrip({
   participants,
   registerVideoRef,
   unregisterVideoRef,
-}: any) {
+}: {
+  participants: Participant[];
+  registerVideoRef: any;
+  unregisterVideoRef: any;
+}) {
   const pinnedId = useMeeting((state) => state.pinnedId);
   const setPinnedId = useMeeting((state) => state.setPinnedId);
 
@@ -40,22 +45,22 @@ export default function Filmstrip({
         </div>
         <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
           <AnimatePresence initial={false}>
-            {participants.map((p: any) => (
+            {participants.map((p: Participant) => (
               <motion.button
-                key={p.id}
+                key={p.userId}
                 layout
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 8 }}
                 transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                onClick={() => togglePin(p.id)}
-                data-testid={`filmstrip-item-${p.id}`}
+                onClick={() => togglePin(p.userId)}
+                data-testid={`filmstrip-item-${p.userId}`}
                 className={cn(
                   "relative shrink-0 aspect-video w-40 md:w-44 rounded-xl overflow-hidden ring-1 ring-border/60 hover:ring-primary/60 transition-shadow",
-                  pinnedId === p.id &&
+                  pinnedId === p.userId &&
                     "ring-2 ring-primary shadow-lg shadow-primary/20",
                 )}
-                aria-label={`Spotlight ${p.name}`}
+                aria-label={`Spotlight ${p.username}`}
               >
                 <ParticipantTile
                   participant={p}
@@ -64,7 +69,7 @@ export default function Filmstrip({
                   registerVideoRef={registerVideoRef}
                   unregisterVideoRef={unregisterVideoRef}
                 />
-                {pinnedId === p.id && (
+                {pinnedId === p.userId && (
                   <span className="absolute top-1.5 right-1.5 bg-primary text-primary-foreground rounded-full h-5 w-5 flex items-center justify-center">
                     <Pin className="w-2.5 h-2.5" />
                   </span>

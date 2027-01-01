@@ -7,9 +7,11 @@ export const useMeeting = create<State & Actions>()(
     (set) => ({
       currentParticipant: null,
       otherParticipants: [],
+      joiningParticipants: [],
       newlyJoinedParticipant: null,
       leftParticipant: null,
-      joiningParticipants: [],
+      leftParticipants: [],
+      reconnectedParticipant: null,
       disconnectedParticipant: null,
       disconnectedParticipants: [],
 
@@ -51,44 +53,9 @@ export const useMeeting = create<State & Actions>()(
           "/meeting/resetOtherParticipants",
         ),
 
-      addNewParticipant: (newParticipant) =>
+      addNewParticipant: (participant) =>
         set(
           (state) => ({
-            otherParticipants: [...state.otherParticipants, newParticipant],
-          }),
-          false,
-          "/meeting/addNewParticipant",
-        ),
-
-      setLeftParticipant: (participant) => {
-        if (!participant) return;
-
-        set(
-          (state) => ({
-            otherParticipants: state.otherParticipants.filter(
-              (p) => p.userId !== participant.userId,
-            ),
-
-            disconnectedParticipants: state.disconnectedParticipants.filter(
-              (p) => p.userId !== participant.userId,
-            ),
-
-            leftParticipant: participant,
-          }),
-          false,
-          "/meeting/setLeftParticipant",
-        );
-      },
-
-      setConnectedParticipant: (participant) => {
-        if (!participant) return;
-
-        set(
-          (state) => ({
-            disconnectedParticipants: state.disconnectedParticipants.filter(
-              (p) => p.userId !== participant.userId,
-            ),
-
             otherParticipants: [
               ...state.otherParticipants.filter(
                 (p) => p.userId !== participant.userId,
@@ -97,51 +64,129 @@ export const useMeeting = create<State & Actions>()(
             ],
           }),
           false,
-          "/meeting/setConnectedParticipant",
-        );
-      },
+          "/meeting/addNewParticipant",
+        ),
 
-      setDisconnectedParticipant: (participant) => {
-        if (!participant) return;
-
+      setLeftParticipant: (participant) =>
         set(
-          (state) => ({
-            otherParticipants: state.otherParticipants.filter(
-              (p) => p.userId !== participant.userId,
-            ),
+          (state) => {
+            if (!participant) {
+              return { leftParticipant: null };
+            }
 
-            disconnectedParticipants: [
-              ...state.disconnectedParticipants.filter(
+            return {
+              otherParticipants: state.otherParticipants.filter(
                 (p) => p.userId !== participant.userId,
               ),
-              participant,
-            ],
 
-            disconnectedParticipant: participant,
-          }),
+              disconnectedParticipants: state.disconnectedParticipants.filter(
+                (p) => p.userId !== participant.userId,
+              ),
+
+              leftParticipant: participant,
+
+              leftParticipants: [
+                ...state.leftParticipants.filter(
+                  (p) => p.userId !== participant.userId,
+                ),
+                participant,
+              ],
+            };
+          },
+          false,
+          "/meeting/setLeftParticipant",
+        ),
+
+      setReconnectedParticipant: (participant) =>
+        set(
+          (state) => {
+            if (!participant) {
+              return { reconnectedParticipant: null };
+            }
+
+            return {
+              disconnectedParticipants: state.disconnectedParticipants.filter(
+                (p) => p.userId !== participant.userId,
+              ),
+
+              otherParticipants: [
+                ...state.otherParticipants.filter(
+                  (p) => p.userId !== participant.userId,
+                ),
+                participant,
+              ],
+
+              reconnectedParticipant: participant,
+              newlyJoinedParticipant: participant,
+            };
+          },
+          false,
+          "/meeting/setReconnectedParticipant",
+        ),
+
+      setDisconnectedParticipant: (participant) =>
+        set(
+          (state) => {
+            if (!participant) {
+              return { disconnectedParticipant: null };
+            }
+
+            return {
+              otherParticipants: state.otherParticipants.filter(
+                (p) => p.userId !== participant.userId,
+              ),
+
+              disconnectedParticipants: [
+                ...state.disconnectedParticipants.filter(
+                  (p) => p.userId !== participant.userId,
+                ),
+                participant,
+              ],
+
+              disconnectedParticipant: participant,
+            };
+          },
           false,
           "/meeting/setDisconnectedParticipant",
-        );
-      },
+        ),
 
-      setNewlyJoinedParticipant: (newlyJoinedParticipant) =>
+      setNewlyJoinedParticipant: (participant) =>
         set(
-          { newlyJoinedParticipant },
+          (state) => {
+            if (!participant) {
+              return { newlyJoinedParticipant: null };
+            }
+
+            return {
+              otherParticipants: [
+                ...state.otherParticipants.filter(
+                  (p) => p.userId !== participant.userId,
+                ),
+                participant,
+              ],
+              newlyJoinedParticipant: participant,
+            };
+          },
           false,
           "/meeting/setNewlyJoinedParticipant",
         ),
 
-      setJoiningParticipants: (joiningParticipant) =>
+      setJoiningParticipants: (participant) => {
+        if (!participant) return;
+
         set(
           (state) => ({
             joiningParticipants: [
-              ...state.joiningParticipants,
-              joiningParticipant,
+              ...state.joiningParticipants.filter(
+                (p) => p.userId !== participant.userId,
+              ),
+              participant,
             ],
           }),
           false,
           "/meeting/setJoiningParticipants",
-        ),
+        );
+      },
 
       removeJoiningParticipant: (id) =>
         set(
@@ -289,8 +334,11 @@ export const useMeeting = create<State & Actions>()(
             otherParticipants: [],
             newlyJoinedParticipant: null,
             leftParticipant: null,
-            joiningParticipants: [],
+            leftParticipants: [],
+            reconnectedParticipant: null,
+            disconnectedParticipant: null,
             disconnectedParticipants: [],
+            joiningParticipants: [],
 
             localParticipantSettings: {},
             activePanel: "none",

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { MonitorUp } from "lucide-react";
+import { CloudCog, MonitorUp } from "lucide-react";
 import ParticipantTile from "./participant-tile";
 import { useMeeting } from "@/store/meeting";
 import { useMeetingMedia } from "@/store/meeting-media";
@@ -56,6 +56,7 @@ export default function VideoGrid({
 
   // Assign local camera or screen-share stream
   useEffect(() => {
+    // console.log("LOcal stream: -------------> ");
     if (!currentParticipantId) return;
 
     const elements = videoRefs.current[currentParticipantId];
@@ -77,6 +78,7 @@ export default function VideoGrid({
 
   // Remote Streams assignments
   useEffect(() => {
+    // console.log("REMOTE strema: ------> ");
     const participantIds = otherParticipantIds
       ? otherParticipantIds.split("|")
       : [];
@@ -84,6 +86,7 @@ export default function VideoGrid({
     participantIds.forEach((participantId) => {
       const elements = videoRefs.current[participantId];
       const remoteStream = getRemoteStream(participantId);
+      // console.log("remoteStream: ", remoteStream);
 
       if (!remoteStream || !elements) return;
 

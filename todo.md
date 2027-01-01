@@ -1,4 +1,9 @@
-# Fix the auth in ws server
+# Fix end all meeting bug
+# Add proper types and format if possible
+# Render disconnected Participants
+# Render left Participant
+# check the connections of participants when you make changes in the code being in the meeting 
+# does the same participant join twice, thrice and so on......
 
 # Make the message UI better
 

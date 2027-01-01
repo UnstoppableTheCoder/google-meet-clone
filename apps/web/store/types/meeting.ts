@@ -13,7 +13,9 @@ export interface State {
   joiningParticipants: Participant[];
 
   leftParticipant: Participant | null;
+  leftParticipants: Participant[];
 
+  reconnectedParticipant: Participant | null;
   disconnectedParticipant: Participant | null;
   disconnectedParticipants: Participant[];
 
@@ -35,7 +37,7 @@ export interface Actions {
 
   setLeftParticipant: (participant: Participant | null) => void;
 
-  setConnectedParticipant: (participant: Participant | null) => void;
+  setReconnectedParticipant: (participant: Participant | null) => void;
   setDisconnectedParticipant: (participant: Participant | null) => void;
 
   setNewlyJoinedParticipant: (participant: Participant | null) => void;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import {
   Mic,
   MicOff,
@@ -38,9 +38,25 @@ import EndMeetingModal from "../modals/end-meeting-modal";
 import { handleSendHandRaise } from "@/lib/meeting/hand-raise";
 import { handleSendEmoji } from "@/lib/meeting/emoji-reaction";
 
+interface CtrlBtnProps {
+  active?: boolean;
+  danger?: boolean;
+  onClick: () => void;
+  label: string;
+  children: ReactNode;
+  testid?: string;
+}
+
 const REACTIONS = ["❤️", "👍", "👏", "🎉", "😂", "🙌", "🔥", "✨"];
 
-function CtrlBtn({ active, danger, onClick, label, children, testid }: any) {
+function CtrlBtn({
+  active,
+  danger,
+  onClick,
+  label,
+  children,
+  testid,
+}: CtrlBtnProps) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -467,7 +483,7 @@ export default function ControlBar({
           </div>
         </div>
       </TooltipProvider>
-      
+
       <EndMeetingModal open={endMeetingOpen} onOpenChange={setEndMeetingOpen} />
     </>
   );

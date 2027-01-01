@@ -27,10 +27,12 @@ export const useMeetingMedia = create<State & Actions>()(
 
       setRecording: (on) =>
         set(
-          {
+          (state) => ({
             isRecording: on,
-            recordingStartedAt: on ? Date.now() : null,
-          },
+            recordingStartedAt: on
+              ? (state.recordingStartedAt ?? Date.now())
+              : null,
+          }),
           false,
           "/meeting-media/setRecording",
         ),
@@ -80,6 +82,20 @@ export const useMeetingMedia = create<State & Actions>()(
           },
           false,
           "/meeting-media/setParticipantSpeaking",
+        ),
+
+      removeParticipantSpeaking: (userId) =>
+        set(
+          (state) => {
+            const { [userId]: removed, ...remaining } =
+              state.participantSpeaking;
+
+            return {
+              participantSpeaking: remaining,
+            };
+          },
+          false,
+          "/meeting-media/removeParticipantSpeaking",
         ),
 
       resetMeetingMedia: () =>

@@ -10,9 +10,17 @@ export const useChat = create<State & Actions>()(
 
       setChat: (chat: ChatMessage) =>
         set(
-          (state) => ({
-            chats: [...state.chats, chat],
-          }),
+          (state) => {
+            const exists = state.chats.some(
+              (item) => item.clientMessageId === chat.clientMessageId,
+            );
+
+            if (exists) return state;
+
+            return {
+              chats: [...state.chats, chat],
+            };
+          },
           false,
           "/chat/setChat",
         ),
@@ -48,11 +56,9 @@ export const useChat = create<State & Actions>()(
         set(
           (state) => ({
             chats: state.chats.map((chat) =>
-              chat.clientMessageId === clientMessageId
-                ? {
-                    ...chat,
-                    status: "sending",
-                  }
+              chat.clientMessageId === clientMessageId &&
+              chat.status === "failed"
+                ? { ...chat, status: "sending" }
                 : chat,
             ),
           }),

@@ -148,15 +148,18 @@ export default function ChatInputContainer({
       setChat(chatPayload);
 
       // Send through WebSocket.
-      getWSConnection().send(
-        JSON.stringify({
-          label: labels.NORMAL_PROCESS,
-          data: {
-            type: types.SEND_MESSAGE,
-            payload: chatPayload,
-          },
-        }),
-      );
+      const ws = getWSConnection();
+      if (ws) {
+        ws.send(
+          JSON.stringify({
+            label: labels.NORMAL_PROCESS,
+            data: {
+              type: types.SEND_MESSAGE,
+              payload: chatPayload,
+            },
+          }),
+        );
+      }
 
       // Persist in database.
       //todo: Right flow -> Send the message - save it in db -> acknowledge yourself & broadcast to others

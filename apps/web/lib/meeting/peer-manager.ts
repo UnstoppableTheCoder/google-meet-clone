@@ -100,6 +100,8 @@ export async function createPeerConnection1(id: string) {
     const stream = event.streams[0];
     if (!stream) return;
     remoteStreams[id] = stream;
+
+    // console.log("remoteStreams##################: ", remoteStreams)
     useMeetingMedia.getState().setRemoteStreamVersion();
   };
 
@@ -158,7 +160,6 @@ export async function createPeerConnection(id: string) {
       });
 
       event.track.onended = () => {
-        alert("Track ended");
         speakingDetectors[id]?.();
         delete speakingDetectors[id];
 
